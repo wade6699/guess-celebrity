@@ -1,0 +1,2092 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@700;900&display=swap" rel="stylesheet">
+<title>猜名人大挑戰</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",-apple-system,sans-serif;
+    color:#3b1470;overflow:hidden;touch-action:manipulation;
+    background:linear-gradient(180deg,#7c3aed 0%,#a855f7 24%,#c084fc 42%,#f0abfc 60%,#fda4af 78%,#fdba74 100%);
+  }
+  /* 夢幻場景：星星、雲朵、山丘小路（固定背景，內容捲動時不動） */
+  body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(circle at 10% 14%,#fff 0 2.5px,transparent 4px),
+      radial-gradient(circle at 22% 7%,#fde68a 0 3px,transparent 5px),
+      radial-gradient(circle at 84% 10%,#fff 0 2.5px,transparent 4px),
+      radial-gradient(circle at 70% 18%,#fde68a 0 3px,transparent 5px),
+      radial-gradient(circle at 92% 26%,#fff 0 2px,transparent 3.5px),
+      radial-gradient(circle at 6% 30%,#fff 0 2px,transparent 3.5px),
+      radial-gradient(circle at 38% 5%,#fff 0 2px,transparent 3.5px),
+      radial-gradient(circle at 58% 9%,#fff 0 2.5px,transparent 4px),
+      radial-gradient(46% 13% at 2% 52%,rgba(255,255,255,.75) 55%,transparent 72%),
+      radial-gradient(38% 11% at 100% 44%,rgba(255,255,255,.7) 55%,transparent 72%),
+      radial-gradient(30% 9% at 88% 66%,rgba(255,255,255,.5) 55%,transparent 72%),
+      radial-gradient(28% 8% at 8% 74%,rgba(255,255,255,.45) 55%,transparent 72%);
+  }
+  body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:34vh;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(72% 62% at 50% 118%,#fed7aa 52%,transparent 53%),
+      radial-gradient(85% 78% at 6% 122%,#4ade80 55%,transparent 56%),
+      radial-gradient(85% 82% at 96% 124%,#22c55e 55%,transparent 56%);
+  }
+  button{font-family:inherit;cursor:pointer;transition:transform .1s ease,filter .12s ease,box-shadow .1s ease}
+  button:hover{filter:brightness(1.06)}
+
+  #app{position:relative;z-index:1;display:flex;flex-direction:column;height:100%;height:100dvh;gap:7px;
+    width:min(1100px,100%);margin:0 auto;
+    padding:8px 8px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+
+  /* ---------- 舞台 ---------- */
+  #stage{flex:1;min-height:0;position:relative;border-radius:22px;overflow:hidden;
+    border:3px solid #fff;
+    background:radial-gradient(520px 420px at 50% 28%,#ffffff,#ede9fe 80%);
+    box-shadow:0 5px 0 rgba(88,28,135,.35),0 16px 30px rgba(76,29,149,.42);
+    display:flex;align-items:center;justify-content:center}
+  #photo{width:100%;height:100%;object-fit:contain}
+  #photo.enter{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{0%{transform:scale(.92);opacity:.2}100%{transform:scale(1);opacity:1}}
+  #tag{position:absolute;top:8px;left:8px;padding:3px 10px;border-radius:999px;opacity:.92;
+    font-size:13px;font-weight:900;letter-spacing:.03em;color:#fff;border:2px solid rgba(255,255,255,.9);
+    text-shadow:0 2px 0 rgba(0,0,0,.22);
+    box-shadow:inset 0 4px 7px rgba(255,255,255,.5),inset 0 -5px 0 rgba(0,0,0,.16),0 6px 14px rgba(76,29,149,.4);
+    background:#94a3b8}
+  #tag:empty{display:none}
+  #tag[data-cat="twPolitics"]{background:linear-gradient(180deg,#60a5fa,#2563eb)}
+  #tag[data-cat="intlPolitics"]{background:linear-gradient(180deg,#38bdf8,#0284c7)}
+  #tag[data-cat="twEnt"]{background:linear-gradient(180deg,#f472b6,#db2777)}
+  #tag[data-cat="asiaEnt"]{background:linear-gradient(180deg,#c084fc,#9333ea)}
+  #tag[data-cat="kStars"]{background:linear-gradient(180deg,#e879f9,#a21caf)}
+  #tag[data-cat="westEnt"]{background:linear-gradient(180deg,#fb7185,#e11d48)}
+  #tag[data-cat="twSports"]{background:linear-gradient(180deg,#34d399,#059669)}
+  #tag[data-cat="intlSports"]{background:linear-gradient(180deg,#4ade80,#16a34a)}
+  #tag[data-cat="nbaStars"]{background:linear-gradient(180deg,#fb923c,#ea580c)}
+  #tag[data-cat="twCreator"]{background:linear-gradient(180deg,#a78bfa,#7c3aed)}
+  #tag[data-cat="intlCreator"]{background:linear-gradient(180deg,#818cf8,#4f46e5)}
+  #tag[data-cat="anime"]{background:linear-gradient(180deg,#fbbf24,#d97706)}
+  #tag[data-cat="westCartoon"]{background:linear-gradient(180deg,#fb923c,#ea580c)}
+  #tag[data-cat="custom"]{background:linear-gradient(180deg,#fde047,#eab308)}
+  #gear{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;opacity:.92;
+    border:2px solid rgba(255,255,255,.9);color:#fff;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#7dd3fc,#0284c7);
+    box-shadow:inset 0 6px 9px rgba(255,255,255,.55),inset 0 -6px 0 rgba(0,0,0,.18),0 5px 0 #075985,0 12px 22px rgba(76,29,149,.4)}
+  #gear:active{transform:translateY(4px);box-shadow:inset 0 6px 9px rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.18),0 1px 0 #075985,0 6px 12px rgba(76,29,149,.4)}
+  #gear svg{width:19px;height:19px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+  #soundBtn{position:absolute;top:8px;right:50px;height:36px;border-radius:999px;border:2px solid rgba(255,255,255,.9);padding:0 10px;opacity:.92;
+    background:linear-gradient(180deg,#86efac,#16a34a);color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;
+    font-size:13px;font-weight:900;text-shadow:0 1px 0 rgba(0,0,0,.22);
+    box-shadow:inset 0 3px 5px rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.18),0 3px 0 #166534,0 7px 13px rgba(76,29,149,.4)}
+  #soundBtn:active{transform:translateY(4px);box-shadow:inset 0 6px 9px rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.18),0 1px 0 #166534,0 6px 12px rgba(76,29,149,.4)}
+  #soundBtn svg{width:16px;height:16px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+  #soundBtn.off{background:linear-gradient(180deg,#cbd5e1,#64748b);box-shadow:inset 0 6px 9px rgba(255,255,255,.5),inset 0 -6px 0 rgba(0,0,0,.18),0 5px 0 #334155,0 12px 22px rgba(76,29,149,.4)}
+  #msg{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;
+    font-size:17px;font-weight:900;color:#5b21b6;text-align:center;padding:16px;line-height:1.5;
+    background:rgba(255,255,255,.78)}
+  .spinner{width:38px;height:38px;border-radius:50%;border:6px solid #e9d5ff;
+    border-top-color:#f97316;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #answer{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 10px;display:none;text-align:center;pointer-events:none;
+    background:linear-gradient(transparent,rgba(46,16,101,.88) 55%)}
+  #answer.show{display:block;animation:rise .4s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes rise{0%{transform:translateY(40px);opacity:0}100%{transform:none;opacity:1}}
+  #answerName{font-size:clamp(26px,6vw,40px);font-weight:900;color:#fde047;line-height:1.15;letter-spacing:.04em;
+    text-shadow:0 3px 0 #b45309,0 7px 20px rgba(0,0,0,.55)}
+  #answerDesc{margin-top:2px;font-size:14px;color:#ede9fe;line-height:1.5;font-weight:700}
+
+  /* ---------- 果凍大按鈕 ---------- */
+  .row{display:flex;gap:8px}
+  .big{flex:1;height:54px;border:3px solid #fff;border-radius:999px;color:#fff;
+    display:flex;align-items:center;justify-content:center;gap:7px;
+    font-size:20px;font-weight:900;letter-spacing:.03em;white-space:nowrap;text-shadow:0 2px 0 rgba(0,0,0,.24)}
+  .big svg{width:23px;height:23px;flex:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.24))}
+  #eye{background:linear-gradient(180deg,#fcd34d,#f59e0b 55%,#ea580c);
+    box-shadow:inset 0 8px 12px rgba(255,255,255,.6),inset 0 -9px 0 rgba(0,0,0,.16),0 8px 0 #9a3412,0 18px 32px rgba(76,29,149,.45)}
+  #next{background:linear-gradient(180deg,#7dd3fc,#0ea5e9 55%,#2563eb);
+    box-shadow:inset 0 8px 12px rgba(255,255,255,.6),inset 0 -9px 0 rgba(0,0,0,.16),0 8px 0 #1e40af,0 18px 32px rgba(76,29,149,.45)}
+  .big:active{transform:translateY(6px)}
+  #eye:active{box-shadow:inset 0 8px 12px rgba(255,255,255,.6),inset 0 -6px 0 rgba(0,0,0,.16),0 2px 0 #9a3412,0 8px 16px rgba(76,29,149,.45)}
+  #next:active{box-shadow:inset 0 8px 12px rgba(255,255,255,.6),inset 0 -6px 0 rgba(0,0,0,.16),0 2px 0 #1e40af,0 8px 16px rgba(76,29,149,.45)}
+
+  /* ---------- 封面 ---------- */
+  #cover,#settings,#result{
+    background:
+      radial-gradient(circle at 10% 14%,#fff 0 2.5px,transparent 4px),
+      radial-gradient(circle at 22% 7%,#fde68a 0 3px,transparent 5px),
+      radial-gradient(circle at 84% 10%,#fff 0 2.5px,transparent 4px),
+      radial-gradient(circle at 70% 18%,#fde68a 0 3px,transparent 5px),
+      radial-gradient(circle at 92% 26%,#fff 0 2px,transparent 3.5px),
+      radial-gradient(circle at 6% 30%,#fff 0 2px,transparent 3.5px),
+      radial-gradient(circle at 38% 5%,#fff 0 2px,transparent 3.5px),
+      radial-gradient(circle at 58% 9%,#fff 0 2.5px,transparent 4px),
+      radial-gradient(46% 13% at 2% 52%,rgba(255,255,255,.75) 55%,transparent 72%),
+      radial-gradient(38% 11% at 100% 44%,rgba(255,255,255,.7) 55%,transparent 72%),
+      radial-gradient(30% 9% at 88% 66%,rgba(255,255,255,.5) 55%,transparent 72%),
+      radial-gradient(28% 8% at 8% 74%,rgba(255,255,255,.45) 55%,transparent 72%),
+      radial-gradient(72% 24% at 50% 114%,#fed7aa 52%,transparent 53%),
+      radial-gradient(85% 28% at 6% 118%,#4ade80 55%,transparent 56%),
+      radial-gradient(85% 30% at 96% 120%,#22c55e 55%,transparent 56%),
+      linear-gradient(180deg,#7c3aed 0%,#a855f7 24%,#c084fc 42%,#f0abfc 60%,#fda4af 78%,#fdba74 100%);
+    background-attachment:fixed;
+  }
+  #cover{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;
+    text-align:center;overflow:hidden;
+    padding:14px 16px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  /* 分頁流程：1選題目 → 2選秒數 → 3設定/紀錄 → 4開始，每頁只顯示該步 */
+  .coverFlow{width:min(520px,100%);height:100%;min-height:0;display:flex;flex-direction:column;gap:12px}
+  .progress{flex:none;display:flex;gap:8px}
+  .progItem{flex:1;background:none;border:none;padding:0;display:flex;flex-direction:column;gap:5px;align-items:center;
+    color:#fff;font-size:13px;font-weight:900;letter-spacing:.04em;opacity:.72;
+    text-shadow:0 2px 0 rgba(88,28,135,.6)}
+  .progBar{width:100%;height:9px;border-radius:999px;background:rgba(255,255,255,.42);
+    border:2px solid rgba(255,255,255,.9);box-shadow:0 3px 8px rgba(76,29,149,.3)}
+  .progItem.done,.progItem.current{opacity:1}
+  .progItem.done .progBar{background:linear-gradient(180deg,#86efac,#22c55e)}
+  .progItem.current .progBar{background:linear-gradient(180deg,#fde047,#f59e0b)}
+  .pages{flex:1;min-height:0;display:flex;flex-direction:column}
+  .hero{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none}
+  .step{display:none;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;text-align:left;
+    padding:2px 2px 8px;scrollbar-width:none}
+  .step::-webkit-scrollbar{display:none}
+  .step.active{display:flex;flex-direction:column;gap:12px;animation:pageIn .28s ease}
+  @keyframes pageIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+  .stepHead{display:flex;align-items:center;gap:10px;margin:0 2px;flex:none}
+  .coverNav{flex:none;display:flex;gap:12px}
+  .navBtn{flex:1;height:56px;min-height:56px;border:3px solid #fff;border-radius:18px;
+    font-size:17px;font-weight:900;letter-spacing:.04em;
+    display:flex;align-items:center;justify-content:center;gap:8px}
+  #prevBtn{background:linear-gradient(180deg,#ffffff,#ede9fe);color:#5b21b6;
+    box-shadow:inset 0 5px 8px rgba(255,255,255,.85),inset 0 -6px 0 rgba(109,40,217,.13),0 6px 0 rgba(88,28,135,.5),0 14px 26px rgba(76,29,149,.36)}
+  #nextBtn{background:linear-gradient(180deg,#7dd3fc,#0ea5e9 55%,#2563eb);color:#fff;
+    text-shadow:0 2px 0 rgba(0,0,0,.24);
+    box-shadow:inset 0 6px 10px rgba(255,255,255,.55),inset 0 -7px 0 rgba(0,0,0,.16),0 6px 0 #1e40af,0 14px 26px rgba(76,29,149,.4)}
+  .navBtn:active{transform:translateY(5px)}
+  .navBtn:disabled{opacity:.45;filter:grayscale(.6)}
+  #coverDiff{flex-direction:column}
+  #coverDiff .diffBtn{width:100%;flex:none}
+  #coverDiff .diffBtn small{display:inline;margin-left:10px;font-size:13px}
+  .stepNum{flex:none;width:32px;height:32px;border-radius:50%;background:#fff;color:#7c3aed;
+    display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;
+    box-shadow:0 3px 0 rgba(88,28,135,.45),0 8px 16px rgba(76,29,149,.35)}
+  .stepHead h2{margin:0;font-size:20px;font-weight:900;letter-spacing:.05em;color:#fff;
+    text-shadow:0 3px 0 rgba(88,28,135,.65),0 6px 16px rgba(76,29,149,.45)}
+  .stepSub{margin-left:auto;font-size:13px;font-weight:800;color:#5b21b6;white-space:nowrap;
+    background:rgba(255,255,255,.88);border-radius:999px;padding:3px 10px}
+  .titleWrap{position:relative;flex:none;width:min(440px,94vw);margin:0 auto;padding:2px 0 0}
+  #stepTime.active,#stepStart.active{justify-content:center}
+  #nextBtn{flex:1.4}
+  .titleWrap::before{content:"";position:absolute;left:50%;top:50%;width:560px;height:560px;
+    transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+    background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.20) 0deg 7deg,transparent 7deg 16deg);
+    -webkit-mask-image:radial-gradient(circle,#000 0%,transparent 62%);
+    mask-image:radial-gradient(circle,#000 0%,transparent 62%);
+    animation:rays 26s linear infinite}
+  @keyframes rays{to{transform:translate(-50%,-50%) rotate(360deg)}}
+  .titleWrap h1{position:relative;margin:0;line-height:0}
+  .titleSvg{width:100%;height:auto;overflow:visible;
+    filter:drop-shadow(0 12px 16px rgba(59,7,100,.48));
+    animation:titleFloat 3.4s ease-in-out infinite;transform-origin:50% 60%}
+  @keyframes titleFloat{0%,100%{transform:translateY(0) rotate(-.5deg)}50%{transform:translateY(-6px) rotate(.5deg)}}
+  .star{position:absolute;color:#fde047;font-size:30px;line-height:1;pointer-events:none;
+    text-shadow:0 0 12px rgba(253,224,71,.95),0 3px 0 #d97706;
+    animation:twinkle 1.6s ease-in-out infinite}
+  .star.s1{left:2%;top:6%;font-size:36px}
+  .star.s2{right:3%;top:0;font-size:28px;animation-delay:.4s}
+  .star.s3{left:10%;bottom:-4%;font-size:24px;animation-delay:.8s}
+  .star.s4{right:11%;bottom:-6%;font-size:32px;animation-delay:1.1s}
+  .star.s5{left:46%;top:-9%;font-size:22px;animation-delay:.6s}
+  @keyframes twinkle{0%,100%{transform:scale(1) rotate(0deg);opacity:1}50%{transform:scale(1.3) rotate(18deg);opacity:.75}}
+  .ribbon{position:relative;flex:none;transform:rotate(-2deg);
+    background:linear-gradient(180deg,#fdba74,#f97316 60%,#ea580c);color:#fff;
+    border:3px solid #fff;border-radius:999px;padding:3px 18px;
+    font-size:14px;font-weight:900;letter-spacing:.14em;text-indent:.14em;
+    text-shadow:0 2px 0 rgba(0,0,0,.24);
+    box-shadow:inset 0 5px 8px rgba(255,255,255,.55),inset 0 -6px 0 rgba(0,0,0,.16),0 5px 0 #9a3412,0 14px 26px rgba(76,29,149,.4)}
+  .hint{width:100%;background:rgba(255,255,255,.94);border:3px solid #fff;border-radius:18px;color:#4c1d95;
+    box-shadow:0 5px 0 rgba(88,28,135,.3),0 14px 26px rgba(76,29,149,.35);
+    padding:12px 16px;font-size:15px;line-height:1.55;font-weight:800}
+  #soundHint{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;
+    border:3px solid #fff;border-radius:18px;padding:10px 16px;
+    font-size:15px;font-weight:900;line-height:1.45;
+    background:linear-gradient(180deg,#6d28d9,#4c1d95);color:#fde68a;
+    box-shadow:inset 0 5px 8px rgba(255,255,255,.35),0 6px 0 rgba(46,16,101,.8),0 14px 26px rgba(76,29,149,.4)}
+  #soundHint.playing{background:linear-gradient(180deg,#4ade80,#16a34a);color:#fff;
+    box-shadow:inset 0 5px 8px rgba(255,255,255,.5),0 6px 0 #166534,0 14px 26px rgba(76,29,149,.4)}
+  #start{flex:1.4;height:56px;min-height:56px;border:3px solid #fff;border-radius:18px;color:#fff;
+    background:linear-gradient(180deg,#fda4af,#f43f5e 52%,#e11d48);
+    box-shadow:inset 0 9px 14px rgba(255,255,255,.6),inset 0 -10px 0 rgba(0,0,0,.16),0 9px 0 #881337,0 22px 38px rgba(76,29,149,.5);
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    font-size:22px;font-weight:900;letter-spacing:.14em;text-indent:.14em;
+    text-shadow:0 3px 0 rgba(0,0,0,.26);animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.14)}}
+  #start:active{transform:translateY(7px) scale(.99);animation:none;
+    box-shadow:inset 0 9px 14px rgba(255,255,255,.6),inset 0 -6px 0 rgba(0,0,0,.16),0 2px 0 #881337,0 10px 20px rgba(76,29,149,.5)}
+  #start svg{width:26px;height:26px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.26))}
+  /* 結算頁的「再玩一局」沿用 #start 樣式，但要整行寬 */
+  #result #start{width:100%;flex:none;height:64px;font-size:24px}
+  #start:disabled{opacity:.5;filter:grayscale(.6);animation:none}
+  .coverBtns{display:flex;gap:12px;flex-wrap:nowrap;width:100%}
+  #coverSettings{flex:1;white-space:nowrap;border:3px solid #fff;background:linear-gradient(180deg,#ffffff,#ede9fe);color:#5b21b6;
+    box-shadow:inset 0 5px 8px rgba(255,255,255,.8),inset 0 -6px 0 rgba(109,40,217,.14),0 6px 0 rgba(88,28,135,.55),0 14px 26px rgba(76,29,149,.4);
+    border-radius:18px;padding:0 10px;font-size:17px;font-weight:900;height:56px;min-height:56px}
+  #coverSettings:active{transform:translateY(5px);
+    box-shadow:inset 0 5px 8px rgba(255,255,255,.8),inset 0 -4px 0 rgba(109,40,217,.14),0 1px 0 rgba(88,28,135,.55),0 7px 14px rgba(76,29,149,.4)}
+  #coverSound{flex:1;white-space:nowrap;border:3px solid #fff;background:linear-gradient(180deg,#86efac,#16a34a);color:#fff;
+    box-shadow:inset 0 5px 8px rgba(255,255,255,.55),inset 0 -6px 0 rgba(0,0,0,.16),0 6px 0 #166534,0 14px 26px rgba(76,29,149,.4);
+    border-radius:18px;padding:0 10px;font-size:17px;font-weight:900;height:56px;min-height:56px;
+    display:flex;align-items:center;justify-content:center;gap:8px;text-shadow:0 2px 0 rgba(0,0,0,.22)}
+  #coverSound:active{transform:translateY(5px);
+    box-shadow:inset 0 5px 8px rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.16),0 1px 0 #166534,0 7px 14px rgba(76,29,149,.4)}
+  #coverSound svg{width:22px;height:22px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+  #coverSound.off{background:linear-gradient(180deg,#cbd5e1,#64748b);
+    box-shadow:inset 0 5px 8px rgba(255,255,255,.5),inset 0 -6px 0 rgba(0,0,0,.16),0 6px 0 #334155,0 14px 26px rgba(76,29,149,.4)}
+
+  .pick{width:100%;text-align:left}
+  .pick h2{margin:2px 4px 12px;font-size:20px;font-weight:900;letter-spacing:.05em;color:#fff;
+    text-shadow:0 3px 0 rgba(88,28,135,.65),0 6px 16px rgba(76,29,149,.45)}
+  .catGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .catGrid>*{min-width:0}
+  .catBtn{height:44px;min-height:44px;border-radius:16px;border:3px solid #fff;
+    background:rgba(255,255,255,.9);color:#4c1d95;font-size:16px;font-weight:900;white-space:nowrap;line-height:1.2;
+    box-shadow:inset 0 5px 8px rgba(255,255,255,.85),inset 0 -6px 0 rgba(109,40,217,.12),0 6px 0 rgba(88,28,135,.45),0 14px 24px rgba(76,29,149,.32);
+    display:flex;align-items:center;gap:6px;padding:0 10px;text-align:left;min-width:0;overflow:hidden}
+  .catBtn:active{transform:translateY(5px);
+    box-shadow:inset 0 5px 8px rgba(255,255,255,.85),inset 0 -4px 0 rgba(109,40,217,.12),0 1px 0 rgba(88,28,135,.45),0 7px 14px rgba(76,29,149,.32)}
+  .catBtn .dot{width:14px;height:14px;border-radius:50%;flex:none;
+    box-shadow:inset 0 3px 4px rgba(255,255,255,.65),0 2px 5px rgba(0,0,0,.25)}
+  .catBtn small{display:inline;margin-left:6px;font-size:12px;font-weight:800;opacity:.78;line-height:1.2}
+  .catBtn .check{margin-left:auto;width:22px;height:22px;border-radius:50%;flex:none;
+    border:2px solid #ddd6fe;background:#fff;color:transparent;
+    display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900}
+  .catBtn.on{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.24);
+    background:linear-gradient(180deg,color-mix(in srgb,var(--c) 52%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 80%,#000));
+    box-shadow:inset 0 7px 11px rgba(255,255,255,.55),inset 0 -8px 0 rgba(0,0,0,.16),
+      0 7px 0 color-mix(in srgb,var(--c) 62%,#000),0 16px 28px rgba(76,29,149,.42)}
+  .catBtn.on:active{transform:translateY(6px);
+    box-shadow:inset 0 7px 11px rgba(255,255,255,.55),inset 0 -5px 0 rgba(0,0,0,.16),
+      0 1px 0 color-mix(in srgb,var(--c) 62%,#000),0 8px 16px rgba(76,29,149,.42)}
+  .catBtn.on .dot{background:#fff!important}
+  .catBtn.on .check{background:#fff;border-color:#fff;color:#16a34a;text-shadow:none;
+    box-shadow:0 3px 7px rgba(0,0,0,.28)}
+  .diffRow{display:flex;gap:12px}
+  .diffBtn{position:relative;flex:1;height:56px;min-height:56px;border-radius:18px;border:3px solid #fff;
+    color:#fff;font-size:18px;font-weight:900;padding:0 4px;letter-spacing:.02em;line-height:1.2;
+    text-shadow:0 3px 0 rgba(0,0,0,.26);
+    filter:saturate(.32) brightness(1.14);opacity:.88}
+  .diffBtn small{display:block;font-size:12px;font-weight:800;opacity:.92;line-height:1.2;letter-spacing:.02em}
+  .diff-easy{background:linear-gradient(180deg,#a3e635,#22c55e 55%,#15803d);
+    box-shadow:inset 0 8px 12px rgba(255,255,255,.6),inset 0 -9px 0 rgba(0,0,0,.16),0 8px 0 #14532d,0 18px 30px rgba(76,29,149,.42)}
+  .diff-normal{background:linear-gradient(180deg,#7dd3fc,#0ea5e9 55%,#2563eb);
+    box-shadow:inset 0 8px 12px rgba(255,255,255,.6),inset 0 -9px 0 rgba(0,0,0,.16),0 8px 0 #1e40af,0 18px 30px rgba(76,29,149,.42)}
+  .diff-hard{background:linear-gradient(180deg,#fdba74,#f97316 52%,#dc2626);
+    box-shadow:inset 0 8px 12px rgba(255,255,255,.6),inset 0 -9px 0 rgba(0,0,0,.16),0 8px 0 #7f1d1d,0 18px 30px rgba(76,29,149,.42)}
+  .diffBtn:active{transform:translateY(6px)}
+  .diff-easy:active{box-shadow:inset 0 8px 12px rgba(255,255,255,.6),inset 0 -6px 0 rgba(0,0,0,.16),0 2px 0 #14532d,0 9px 16px rgba(76,29,149,.42)}
+  .diff-normal:active{box-shadow:inset 0 8px 12px rgba(255,255,255,.6),inset 0 -6px 0 rgba(0,0,0,.16),0 2px 0 #1e40af,0 9px 16px rgba(76,29,149,.42)}
+  .diff-hard:active{box-shadow:inset 0 8px 12px rgba(255,255,255,.6),inset 0 -6px 0 rgba(0,0,0,.16),0 2px 0 #7f1d1d,0 9px 16px rgba(76,29,149,.42)}
+  .diffBtn.on{filter:none;opacity:1}
+  .diffBtn.on:active{transform:translateY(6px)}
+  .diffBtn.on::after{content:"✓";position:absolute;bottom:5px;right:5px;width:24px;height:24px;
+    border-radius:50%;border:2px solid #fff;background:linear-gradient(180deg,#fde047,#f59e0b);
+    color:#fff;font-size:14px;font-weight:900;line-height:20px;text-align:center;
+    text-shadow:0 2px 0 rgba(0,0,0,.24);box-shadow:0 4px 0 #b45309,0 8px 14px rgba(76,29,149,.4)}
+  #coverNote{width:100%;text-align:center;line-height:1.45;min-height:48px;font-size:15px;font-weight:900;color:#5b21b6;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,.92);border:3px solid #fff;border-radius:18px;padding:10px 14px;
+    box-shadow:0 5px 0 rgba(88,28,135,.35),0 12px 22px rgba(76,29,149,.32)}
+  #timer{position:absolute;top:8px;left:50%;z-index:3;transform:translateX(-50%);display:none;opacity:.94;
+    padding:4px 13px;border-radius:999px;border:2px solid rgba(255,255,255,.92);
+    background:linear-gradient(180deg,#ffffff,#ede9fe);color:#5b21b6;
+    font-size:15px;font-weight:900;white-space:nowrap;line-height:1.35;
+    box-shadow:inset 0 3px 5px rgba(255,255,255,.85),0 3px 0 rgba(88,28,135,.5),0 7px 13px rgba(76,29,149,.38)}
+  #timer.urgent{background:linear-gradient(180deg,#fca5a5,#dc2626);color:#fff;
+    text-shadow:0 2px 0 rgba(0,0,0,.26);
+    box-shadow:inset 0 4px 7px rgba(255,255,255,.55),0 5px 0 #7f1d1d,0 12px 22px rgba(76,29,149,.38)}
+  #timebar{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(76,29,149,.28);display:none}
+  #timefill{height:100%;width:100%;background:linear-gradient(90deg,#22c55e,#facc15,#f97316);transition:width .25s linear}
+
+  /* ---------- 本局計分列 / 判定按鈕 ---------- */
+  #hud{display:flex;gap:5px;flex-wrap:nowrap;align-items:center}
+  .hudPill{flex:1;min-width:0;text-align:center;padding:4px 2px;border-radius:999px;border:2px solid #fff;
+    background:rgba(255,255,255,.92);color:#4c1d95;font-size:13px;font-weight:900;white-space:nowrap;line-height:1.35;
+    box-shadow:0 3px 0 rgba(88,28,135,.45),0 6px 11px rgba(76,29,149,.32)}
+  .hudPill b{color:#db2777;font-size:15px}
+  #endBtn{flex:none;padding:4px 10px;border-radius:999px;border:2px solid #fff;line-height:1.35;
+    background:linear-gradient(180deg,#cbd5e1,#64748b);color:#fff;font-size:13px;font-weight:900;white-space:nowrap;
+    text-shadow:0 2px 0 rgba(0,0,0,.24);
+    box-shadow:inset 0 4px 7px rgba(255,255,255,.5),0 4px 0 #334155,0 10px 18px rgba(76,29,149,.32)}
+  #endBtn:active{transform:translateY(3px);box-shadow:inset 0 4px 7px rgba(255,255,255,.5),0 1px 0 #334155,0 5px 10px rgba(76,29,149,.32)}
+  #judgeRow{display:none}
+  #correct{background:linear-gradient(180deg,#86efac,#22c55e 55%,#15803d);
+    box-shadow:inset 0 8px 12px rgba(255,255,255,.6),inset 0 -9px 0 rgba(0,0,0,.16),0 8px 0 #14532d,0 18px 32px rgba(76,29,149,.45)}
+  #wrong{background:linear-gradient(180deg,#fca5a5,#ef4444 55%,#b91c1c);
+    box-shadow:inset 0 8px 12px rgba(255,255,255,.6),inset 0 -9px 0 rgba(0,0,0,.16),0 8px 0 #7f1d1d,0 18px 32px rgba(76,29,149,.45)}
+  #correct:active{box-shadow:inset 0 8px 12px rgba(255,255,255,.6),inset 0 -6px 0 rgba(0,0,0,.16),0 2px 0 #14532d,0 8px 16px rgba(76,29,149,.45)}
+  #wrong:active{box-shadow:inset 0 8px 12px rgba(255,255,255,.6),inset 0 -6px 0 rgba(0,0,0,.16),0 2px 0 #7f1d1d,0 8px 16px rgba(76,29,149,.45)}
+  #gainPop{position:absolute;top:48px;left:50%;transform:translateX(-50%);z-index:3;display:none;
+    padding:3px 14px;border-radius:999px;border:2px solid #fff;pointer-events:none;
+    background:linear-gradient(180deg,#fde047,#f59e0b);color:#fff;
+    font-size:18px;font-weight:900;text-shadow:0 1px 0 rgba(0,0,0,.26);
+    box-shadow:0 3px 0 #b45309,0 8px 15px rgba(76,29,149,.42)}
+  #gainPop.show{display:block;animation:gainPop .9s ease-out}
+  @keyframes gainPop{0%{transform:translateX(-50%) translateY(14px) scale(.8);opacity:0}
+    30%{transform:translateX(-50%) translateY(0) scale(1.12);opacity:1}
+    100%{transform:translateX(-50%) translateY(-16px) scale(1);opacity:0}}
+
+  /* ---------- 紀錄保持面板（主畫面＋結算共用） ---------- */
+  .recordPanel{background:rgba(255,255,255,.96);border:3px solid #fff;border-radius:20px;padding:14px;
+    box-shadow:0 8px 0 rgba(88,28,135,.3),0 20px 36px rgba(76,29,149,.38);color:#4c1d95}
+  .recordGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .recordStat{border-radius:16px;padding:10px 4px;text-align:center;color:#fff;
+    border:3px solid #fff;text-shadow:0 2px 0 rgba(0,0,0,.24)}
+  .recordStat .rLabel{font-size:14px;font-weight:900;letter-spacing:.08em}
+  .recordStat .rValue{font-size:26px;font-weight:900;line-height:1.25;white-space:nowrap}
+  .recordStat .rValue small{font-size:13px;font-weight:900}
+  .recordStat .rSub{font-size:12px;font-weight:800;opacity:.92}
+  .rs-correct{background:linear-gradient(180deg,#7dd3fc,#0ea5e9 55%,#2563eb);box-shadow:inset 0 6px 10px rgba(255,255,255,.55),0 5px 0 #1e40af}
+  .rs-fast{background:linear-gradient(180deg,#fcd34d,#f59e0b 55%,#ea580c);box-shadow:inset 0 6px 10px rgba(255,255,255,.55),0 5px 0 #9a3412}
+  .rs-score{background:linear-gradient(180deg,#f9a8d4,#ec4899 55%,#be185d);box-shadow:inset 0 6px 10px rgba(255,255,255,.55),0 5px 0 #831843}
+  .recordSub{margin-top:10px;text-align:center;font-size:14px;font-weight:900;color:#6d28d9}
+  .leader{margin-top:10px;display:flex;flex-direction:column;gap:7px}
+  .leaderRow{display:flex;align-items:center;gap:10px;background:#f5f3ff;border:3px solid #ede9fe;
+    border-radius:14px;padding:7px 12px;font-size:14px;font-weight:800;text-align:left}
+  .leaderRow .rank{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#c4b5fd,#7c3aed);color:#fff;font-size:15px;font-weight:900;
+    text-shadow:0 2px 0 rgba(0,0,0,.24);box-shadow:0 3px 0 rgba(88,28,135,.55)}
+  .leaderRow:nth-child(1) .rank{background:linear-gradient(180deg,#fde047,#f59e0b);box-shadow:0 3px 0 #b45309}
+  .leaderRow .lScore{font-size:17px;font-weight:900;color:#db2777;white-space:nowrap}
+  .leaderRow .lMeta{flex:1;color:#5b21b6;line-height:1.35}
+  .leaderRow .lDate{flex:none;font-size:12px;color:#8b7bb8;font-weight:800;white-space:nowrap}
+  .leaderRow.me{background:#fef9c3;border-color:#fde047}
+  .recordEmpty{margin-top:10px;text-align:center;font-size:14px;font-weight:800;color:#6d5a9e;line-height:1.5}
+
+  /* ---------- 結算 ---------- */
+  #result{position:fixed;inset:0;z-index:11;display:none;overflow-y:auto;overflow-x:hidden;
+    padding:22px 16px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #result .wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:15px}
+  #resultTitle{margin:4px 0 0;text-align:center;font-size:34px;font-weight:900;letter-spacing:.06em;color:#fff;
+    text-shadow:0 4px 0 rgba(88,28,135,.7),0 10px 24px rgba(76,29,149,.5)}
+  #resultScore{text-align:center;color:#fff;font-size:18px;font-weight:900;
+    text-shadow:0 3px 0 rgba(88,28,135,.65),0 8px 18px rgba(76,29,149,.45)}
+  #resultScore b{display:block;font-size:56px;line-height:1.1;color:#fde047;
+    text-shadow:0 4px 0 #b45309,0 12px 28px rgba(76,29,149,.55)}
+  #brokenBanner{text-align:center;border:3px solid #fff;border-radius:20px;padding:12px 16px;
+    font-size:18px;font-weight:900;line-height:1.5;color:#fff;
+    background:linear-gradient(180deg,#fbbf24,#f97316 60%,#ea580c);
+    text-shadow:0 2px 0 rgba(0,0,0,.26);
+    box-shadow:inset 0 6px 10px rgba(255,255,255,.55),0 7px 0 #9a3412,0 18px 32px rgba(76,29,149,.45);
+    animation:pulse 1.4s ease-in-out infinite}
+  #brokenBanner.calm{background:rgba(255,255,255,.94);color:#5b21b6;text-shadow:none;animation:none;
+    box-shadow:0 6px 0 rgba(88,28,135,.4),0 16px 28px rgba(76,29,149,.36)}
+  .roundGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .roundStat{background:rgba(255,255,255,.96);border:3px solid #fff;border-radius:18px;padding:10px 8px;
+    text-align:center;color:#4c1d95;box-shadow:0 6px 0 rgba(88,28,135,.35),0 14px 24px rgba(76,29,149,.34)}
+  .roundStat .rLabel{font-size:14px;font-weight:900;color:#7c3aed;letter-spacing:.06em}
+  .roundStat .rValue{font-size:26px;font-weight:900;line-height:1.25;white-space:nowrap}
+  .roundStat .rValue small{font-size:15px}
+  #result h2{margin:2px 4px 0;font-size:20px;font-weight:900;letter-spacing:.05em;color:#fff;
+    text-shadow:0 3px 0 rgba(88,28,135,.65),0 6px 16px rgba(76,29,149,.45)}
+
+  /* ---------- 設定 ---------- */
+  #settings{position:fixed;inset:0;z-index:10;display:none;overflow-y:auto;overflow-x:hidden;
+    padding:22px 16px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #settings .wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+  #settings h2{margin:8px 4px 0;font-size:20px;font-weight:900;letter-spacing:.05em;color:#fff;
+    text-shadow:0 3px 0 rgba(88,28,135,.65),0 6px 16px rgba(76,29,149,.45)}
+  .card{background:rgba(255,255,255,.96);border:3px solid #fff;border-radius:20px;padding:14px;
+    box-shadow:0 8px 0 rgba(88,28,135,.3),0 20px 36px rgba(76,29,149,.38);
+    display:flex;flex-direction:column;gap:12px}
+  .chk{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:800;min-height:52px;cursor:pointer;color:#4c1d95;
+    background:#f5f3ff;border:3px solid #ede9fe;border-radius:18px;padding:6px 14px}
+  .chk input{width:26px;height:26px;accent-color:#9333ea;flex:none}
+  .chk .dot{width:17px;height:17px;border-radius:50%;flex:none;
+    box-shadow:inset 0 3px 4px rgba(255,255,255,.65),0 2px 5px rgba(0,0,0,.22)}
+  #settings input[type=text]{font-size:17px;padding:0 16px;height:56px;border-radius:18px;border:3px solid #ddd6fe;
+    background:#fff;color:#4c1d95;width:100%;font-family:inherit;font-weight:800;outline:none}
+  #settings input[type=text]:focus{border-color:#a855f7}
+  #settings input[type=text]::placeholder{color:#8b7bb8}
+  .btn{font-size:17px;font-weight:900;padding:0 16px;border:3px solid #fff;border-radius:18px;color:#fff;height:56px;min-height:56px;
+    letter-spacing:.04em;text-shadow:0 2px 0 rgba(0,0,0,.24);
+    background:linear-gradient(180deg,#7dd3fc,#0ea5e9 55%,#2563eb);
+    box-shadow:inset 0 6px 10px rgba(255,255,255,.55),inset 0 -7px 0 rgba(0,0,0,.16),0 6px 0 #1e40af,0 14px 26px rgba(76,29,149,.38);
+    display:flex;align-items:center;justify-content:center;gap:8px}
+  .btn:active{transform:translateY(5px);
+    box-shadow:inset 0 6px 10px rgba(255,255,255,.55),inset 0 -5px 0 rgba(0,0,0,.16),0 1px 0 #1e40af,0 7px 14px rgba(76,29,149,.38)}
+  .btn.gray{background:linear-gradient(180deg,#ffffff,#ede9fe);color:#5b21b6;text-shadow:none;
+    box-shadow:inset 0 6px 10px rgba(255,255,255,.85),inset 0 -7px 0 rgba(109,40,217,.13),0 6px 0 rgba(88,28,135,.5),0 14px 26px rgba(76,29,149,.34)}
+  .btn.gray:active{box-shadow:inset 0 6px 10px rgba(255,255,255,.85),inset 0 -5px 0 rgba(109,40,217,.13),0 1px 0 rgba(88,28,135,.5),0 7px 14px rgba(76,29,149,.34)}
+  .btn.green{background:linear-gradient(180deg,#86efac,#22c55e 55%,#15803d);
+    box-shadow:inset 0 6px 10px rgba(255,255,255,.55),inset 0 -7px 0 rgba(0,0,0,.16),0 6px 0 #14532d,0 14px 26px rgba(76,29,149,.38)}
+  .btn.green:active{box-shadow:inset 0 6px 10px rgba(255,255,255,.55),inset 0 -5px 0 rgba(0,0,0,.16),0 1px 0 #14532d,0 7px 14px rgba(76,29,149,.38)}
+  .btn.red{background:linear-gradient(180deg,#fca5a5,#ef4444 55%,#b91c1c);
+    box-shadow:inset 0 5px 8px rgba(255,255,255,.55),inset 0 -6px 0 rgba(0,0,0,.16),0 5px 0 #7f1d1d,0 10px 18px rgba(76,29,149,.34);
+    padding:0 16px;font-size:15px;height:48px;min-height:48px;flex:none}
+  .btn.red:active{box-shadow:inset 0 5px 8px rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.16),0 1px 0 #7f1d1d,0 5px 10px rgba(76,29,149,.34)}
+  label.btn{cursor:pointer}
+  .item{display:flex;align-items:center;gap:12px;background:#f5f3ff;border:3px solid #ede9fe;
+    border-radius:20px;padding:8px 8px 8px 12px;color:#4c1d95}
+  .item img{width:48px;height:48px;border-radius:12px;object-fit:cover;background:#ddd6fe;flex:none}
+  .item span{flex:1;font-size:17px;font-weight:800;word-break:break-all}
+  #previewBox{display:none;align-items:center;gap:14px}
+  #previewBox img{width:88px;height:88px;border-radius:20px;object-fit:cover;border:4px solid #fff;
+    box-shadow:0 6px 0 rgba(88,28,135,.35),0 14px 26px rgba(76,29,149,.38)}
+  #previewBox .btn{flex:1}
+  #note{font-size:15px;color:#9a3412;min-height:24px;line-height:1.5;font-weight:800}
+  .empty{font-size:15px;color:#6d5a9e;font-weight:700;line-height:1.5}
+  #doneBtn{height:64px;font-size:22px;letter-spacing:.1em}
+
+  /* 矮螢幕手機：Logo 稍縮、間距收緊，14 類分類第一頁一屏看完不用捲 */
+  @media (max-height:820px){
+    .titleWrap{width:min(360px,78vw)}
+    .step.active{gap:8px}
+    .coverFlow{gap:8px}
+  }
+  @media (max-width:560px){
+    #soundBtn{width:36px;padding:0;justify-content:center}
+    #soundBtnText{display:none}
+    #tag{max-width:32vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .titleWrap::before,.star,.titleSvg,#start,#photo.enter,#answer.show,#brokenBanner,#gainPop.show,.step.active{animation:none}
+    .spinner{animation-duration:2s}
+  }
+</style>
+</head>
+<body>
+
+<div id="cover">
+ <div class="coverFlow">
+  <nav class="progress" aria-label="設定進度">
+    <button class="progItem" id="prog1" onclick="goStep(1)"><span class="progBar"></span>1 選題目</button>
+    <button class="progItem" id="prog2" onclick="goStep(2)"><span class="progBar"></span>2 選秒數</button>
+    <button class="progItem" id="prog3" onclick="goStep(3)"><span class="progBar"></span>3 設定・紀錄</button>
+    <button class="progItem" id="prog4" onclick="goStep(4)"><span class="progBar"></span>4 開始</button>
+  </nav>
+  <div class="pages">
+  <section class="step active" id="stepCats">
+  <div class="hero">
+  <div class="titleWrap">
+    <h1 aria-label="猜名人大挑戰">
+      <svg class="titleSvg" viewBox="0 0 760 320" role="img" aria-label="猜名人大挑戰">
+        <defs>
+          <linearGradient id="gradPink" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fbcfe8"/><stop offset="0.38" stop-color="#f472b6"/>
+            <stop offset="0.72" stop-color="#ec4899"/><stop offset="1" stop-color="#be185d"/>
+          </linearGradient>
+          <linearGradient id="gradGold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fef9c3"/><stop offset="0.38" stop-color="#fde047"/>
+            <stop offset="0.72" stop-color="#f59e0b"/><stop offset="1" stop-color="#ea580c"/>
+          </linearGradient>
+          <linearGradient id="gradBlue" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#cffafe"/><stop offset="0.38" stop-color="#38bdf8"/>
+            <stop offset="0.72" stop-color="#0ea5e9"/><stop offset="1" stop-color="#1d4ed8"/>
+          </linearGradient>
+          <linearGradient id="gradGloss" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+            <stop offset="0.34" stop-color="#ffffff" stop-opacity="0.38"/>
+            <stop offset="0.56" stop-color="#ffffff" stop-opacity="0"/>
+            <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="gradBadge" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fdba74"/><stop offset="0.55" stop-color="#f97316"/>
+            <stop offset="1" stop-color="#dc2626"/>
+          </linearGradient>
+          <linearGradient id="gradCrown" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fef08a"/><stop offset="0.6" stop-color="#facc15"/>
+            <stop offset="1" stop-color="#d97706"/>
+          </linearGradient>
+          <linearGradient id="gradDisc" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#312e81"/><stop offset="0.52" stop-color="#7c3aed"/>
+            <stop offset="1" stop-color="#db2777"/>
+          </linearGradient>
+          <linearGradient id="gradRibbon" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fdba74"/><stop offset="0.55" stop-color="#f97316"/>
+            <stop offset="1" stop-color="#ea580c"/>
+          </linearGradient>
+          <clipPath id="discClip"><circle cx="158" cy="160" r="112"/></clipPath>
+        </defs>
+
+        <!-- ===== 組圖徽章：明星剪影＋皇冠＋問號＋放大鏡 ===== -->
+        <circle cx="158" cy="166" r="122" fill="#581c87" opacity="0.55"/>
+        <circle cx="158" cy="160" r="122" fill="none" stroke="#fde047" stroke-width="5"/>
+        <circle cx="158" cy="160" r="114" fill="url(#gradDisc)" stroke="#ffffff" stroke-width="7"/>
+        <g clip-path="url(#discClip)">
+          <!-- 舞台聚光燈 -->
+          <polygon points="158,44 66,276 128,276" fill="#ffffff" opacity="0.13"/>
+          <polygon points="158,44 188,276 250,276" fill="#ffffff" opacity="0.13"/>
+          <polygon points="158,44 118,276 198,276" fill="#ffffff" opacity="0.10"/>
+          <!-- 星光 -->
+          <g fill="#fde047">
+            <path d="M74 92 l3.5 9.5 9.5 3.5 -9.5 3.5 -3.5 9.5 -3.5 -9.5 -9.5 -3.5 9.5 -3.5 Z"/>
+            <path d="M240 118 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="#ffffff"/>
+            <circle cx="96" cy="128" r="4" fill="#ffffff"/>
+            <circle cx="224" cy="86" r="4.5"/>
+            <circle cx="66" cy="150" r="3.5"/>
+          </g>
+          <!-- 左右明星剪影 -->
+          <g stroke="#ffffff" stroke-width="4" stroke-linejoin="round">
+            <path d="M54 252 C58 216 74 202 94 202 C114 202 130 216 134 252 Z" fill="#f9a8d4"/>
+            <circle cx="94" cy="176" r="24" fill="#f9a8d4"/>
+            <path d="M182 252 C186 216 202 202 222 202 C242 202 258 216 262 252 Z" fill="#7dd3fc"/>
+            <circle cx="222" cy="176" r="24" fill="#7dd3fc"/>
+          </g>
+          <!-- 中央明星剪影 -->
+          <g stroke="#ffffff" stroke-width="5" stroke-linejoin="round">
+            <path d="M100 256 C106 208 130 190 158 190 C186 190 210 208 216 256 Z" fill="url(#gradGold)"/>
+            <circle cx="158" cy="156" r="34" fill="url(#gradGold)"/>
+          </g>
+          <!-- 皇冠 -->
+          <g transform="rotate(-8 158 104)">
+            <path d="M116 122 L106 82 L136 102 L158 70 L180 102 L210 82 L200 122 Z"
+              fill="url(#gradCrown)" stroke="#ffffff" stroke-width="6" stroke-linejoin="round"/>
+            <rect x="114" y="118" width="88" height="14" rx="7" fill="url(#gradCrown)" stroke="#ffffff" stroke-width="5"/>
+            <circle cx="106" cy="80" r="7" fill="#f472b6" stroke="#ffffff" stroke-width="4"/>
+            <circle cx="158" cy="68" r="8" fill="#38bdf8" stroke="#ffffff" stroke-width="4"/>
+            <circle cx="210" cy="80" r="7" fill="#f472b6" stroke="#ffffff" stroke-width="4"/>
+            <circle cx="158" cy="108" r="6" fill="#e11d48" stroke="#ffffff" stroke-width="3"/>
+          </g>
+        </g>
+        <!-- 問號徽章 -->
+        <g transform="rotate(14 256 66)">
+          <circle cx="256" cy="72" r="34" fill="#7f1d1d"/>
+          <circle cx="256" cy="66" r="34" fill="url(#gradBadge)" stroke="#ffffff" stroke-width="6"/>
+          <text x="256" y="86" text-anchor="middle" font-size="50" font-weight="900" fill="#ffffff"
+            font-family="'Noto Sans TC','PingFang TC',sans-serif">?</text>
+          <ellipse cx="243" cy="48" rx="14" ry="7" fill="#ffffff" opacity="0.55" transform="rotate(-24 243 48)"/>
+        </g>
+        <!-- 放大鏡 -->
+        <g transform="rotate(-10 252 242)">
+          <line x1="274" y1="262" x2="300" y2="288" stroke="#b45309" stroke-width="15" stroke-linecap="round"/>
+          <line x1="274" y1="262" x2="300" y2="288" stroke="#f59e0b" stroke-width="10" stroke-linecap="round"/>
+          <circle cx="252" cy="242" r="31" fill="#ffffff" fill-opacity="0.30" stroke="#ffffff" stroke-width="12"/>
+          <circle cx="252" cy="242" r="31" fill="none" stroke="#f59e0b" stroke-width="7"/>
+          <path d="M236 226 a22 22 0 0 1 15 -10" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.95"/>
+        </g>
+
+        <!-- ===== 字標：猜名人 ===== -->
+        <g text-anchor="middle" font-weight="900"
+           font-family="'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif"
+           stroke-linejoin="round">
+          <g transform="rotate(-4 404 110)">
+            <text x="404" y="176" font-size="128" fill="#581c87" stroke="#581c87" stroke-width="21">猜</text>
+            <text x="404" y="168" font-size="128" fill="url(#gradPink)" stroke="#ffffff" stroke-width="19" paint-order="stroke">猜</text>
+            <text x="404" y="168" font-size="128" fill="url(#gradGloss)">猜</text>
+          </g>
+          <g transform="rotate(1.5 524 104)">
+            <text x="524" y="170" font-size="134" fill="#581c87" stroke="#581c87" stroke-width="22">名</text>
+            <text x="524" y="162" font-size="134" fill="url(#gradGold)" stroke="#ffffff" stroke-width="20" paint-order="stroke">名</text>
+            <text x="524" y="162" font-size="134" fill="url(#gradGloss)">名</text>
+          </g>
+          <g transform="rotate(4 644 110)">
+            <text x="644" y="176" font-size="128" fill="#581c87" stroke="#581c87" stroke-width="21">人</text>
+            <text x="644" y="168" font-size="128" fill="url(#gradBlue)" stroke="#ffffff" stroke-width="19" paint-order="stroke">人</text>
+            <text x="644" y="168" font-size="128" fill="url(#gradGloss)">人</text>
+          </g>
+        </g>
+
+        <!-- ===== 字標：大挑戰緞帶 ===== -->
+        <g transform="rotate(-1.5 526 232)">
+          <rect x="338" y="206" width="376" height="66" rx="33" fill="#9a3412"/>
+          <rect x="338" y="198" width="376" height="66" rx="33" fill="url(#gradRibbon)" stroke="#ffffff" stroke-width="6"/>
+          <text x="526" y="246" text-anchor="middle" font-size="46" font-weight="900" fill="#ffffff"
+            letter-spacing="16" font-family="'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif"
+            stroke="#9a3412" stroke-width="1.5" paint-order="stroke">大挑戰</text>
+          <text x="376" y="244" text-anchor="middle" font-size="30" fill="#fde047">★</text>
+          <text x="676" y="244" text-anchor="middle" font-size="30" fill="#fde047">★</text>
+        </g>
+
+        <!-- 彩帶碎紙 -->
+        <g>
+          <rect x="330" y="34" width="20" height="8" rx="4" fill="#fde047" transform="rotate(-28 340 38)"/>
+          <rect x="700" y="52" width="20" height="8" rx="4" fill="#f9a8d4" transform="rotate(30 710 56)"/>
+          <circle cx="470" cy="28" r="5" fill="#ffffff"/>
+          <circle cx="606" cy="24" r="5" fill="#fde047"/>
+          <path d="M724 128 l3.5 9.5 9.5 3.5 -9.5 3.5 -3.5 9.5 -3.5 -9.5 -9.5 -3.5 9.5 -3.5 Z" fill="#ffffff"/>
+        </g>
+      </svg>
+    </h1>
+  </div>
+  </div>
+    <div class="stepHead"><span class="stepNum">1</span><h2>選題目分類</h2><span class="stepSub" id="catSub">可以多選</span></div>
+    <div class="catGrid" id="coverCats"></div>
+  </section>
+
+  <section class="step" id="stepTime">
+    <div class="stepHead"><span class="stepNum">2</span><h2>選秒數</h2><span class="stepSub">一局 90–120 秒</span></div>
+    <div class="hint" id="timeSummary"></div>
+    <div class="diffRow" id="coverDiff"></div>
+    <div class="hint">時間內猜越多越好，答對 100 分，答得越快、連對越多，加分越多。</div>
+  </section>
+
+  <section class="step" id="stepRecords">
+    <div class="stepHead"><span class="stepNum">3</span><h2 id="recordTitle">設定・紀錄保持</h2><span class="stepSub">挑戰最高分</span></div>
+    <div class="recordPanel" id="coverRecords"></div>
+    <div class="coverBtns">
+      <button id="coverSettings" onclick="openSettings()">加題目・設定</button>
+      <button id="coverSound" onclick="toggleSound()" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9.4 9.4 0 0 1 0 13"/></svg>
+        <span id="coverSoundText">音樂音效：開</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="step" id="stepStart">
+    <div class="stepHead"><span class="stepNum">4</span><h2>準備開始</h2><span class="stepSub">確認一下</span></div>
+    <div id="coverNote"></div>
+    <div class="hint" id="startCats"></div>
+    <div class="hint">手機放答題者背後，照片朝向大家<br>揭曉後按「猜對了」或「沒猜到」計分</div>
+    <div id="soundHint">點一下任意按鈕，音樂和音效就會開始播放</div>
+  </section>
+  </div>
+  <div class="coverNav">
+    <button class="navBtn" id="prevBtn" onclick="goStep(coverStep-1)">← 上一頁</button>
+    <button class="navBtn" id="nextBtn" onclick="goStep(coverStep+1)">下一頁 →</button>
+    <button id="start" onclick="startGame()" style="display:none">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+      開始玩
+    </button>
+  </div>
+ </div>
+</div>
+
+<div id="app">
+  <div id="stage">
+    <img id="photo" alt="">
+    <div id="msg"><div class="spinner"></div><div>準備題目中…</div></div>
+    <div id="tag"></div>
+    <button id="gear" onclick="openSettings()" aria-label="設定">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3.2"/>
+        <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.01a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+    <button id="soundBtn" onclick="toggleSound()" aria-label="音樂音效開關" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9.4 9.4 0 0 1 0 13"/></svg>
+      <span id="soundBtnText">音樂：開</span>
+    </button>
+    <div id="timer"></div>
+    <div id="gainPop"></div>
+    <div id="timebar"><div id="timefill"></div></div>
+    <div id="answer"><div id="answerName"></div><div id="answerDesc"></div></div>
+  </div>
+  <div id="hud">
+    <span class="hudPill" id="hudScore">分數 <b>0</b></span>
+    <span class="hudPill" id="hudCorrect">答對 <b>0</b> 題</span>
+    <span class="hudPill" id="hudStreak">連對 <b>0</b></span>
+    <span class="hudPill" id="hudBest">最高分 <b>0</b></span>
+    <button id="endBtn" onclick="endRound('manual')">結束本局</button>
+  </div>
+  <div class="row" id="actionRow">
+    <button class="big" id="eye" onclick="reveal()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/>
+      </svg>
+      揭曉
+    </button>
+    <button class="big" id="next" onclick="nextQuestion(true)">
+      跳過
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 12h15M13 5l7 7-7 7"/>
+      </svg>
+    </button>
+  </div>
+  <div class="row" id="judgeRow">
+    <button class="big" id="correct" onclick="judge(true)">✓ 猜對了</button>
+    <button class="big" id="wrong" onclick="judge(false)">✕ 沒猜到</button>
+  </div>
+</div>
+
+<div id="result"><div class="wrap" id="resultWrap"></div></div>
+
+<div id="settings">
+  <div class="wrap">
+    <h2>設定</h2>
+
+    <h2>題目分類</h2>
+    <div class="card" id="cats"></div>
+
+    <h2>一局時間</h2>
+    <div class="card">
+      <div class="diffRow" id="settingsDiff"></div>
+      <div class="empty" id="lvnote"></div>
+    </div>
+
+    <h2 id="settingsRecordTitle">紀錄保持</h2>
+    <div class="card">
+      <div id="settingsRecords"></div>
+      <button class="btn red" id="clearRecordsBtn" onclick="clearRecords(this)">清除所有紀錄</button>
+    </div>
+
+    <div class="card">
+      <label class="chk"><input type="checkbox" id="wakeChk" checked onchange="toggleWake()">螢幕常亮（玩的時候不熄屏）</label>
+      <label class="chk"><input type="checkbox" id="soundChk" checked onchange="setSound(this.checked)">音樂和音效</label>
+    </div>
+
+    <h2>自己加題目</h2>
+    <div class="card">
+      <input type="text" id="newName" placeholder="輸入名字（例如：周杰倫）">
+      <div class="row">
+        <button class="btn" style="flex:1" onclick="addByName()">自動找照片</button>
+        <label class="btn gray" style="flex:1" onclick="sfx('tap')">選照片<input type="file" id="file" accept="image/*" style="display:none" onchange="pickFile(this)"></label>
+      </div>
+      <div id="previewBox"><img id="preview" alt="預覽照片"><button class="btn green" onclick="saveCustom()">存起來</button></div>
+      <div id="note"></div>
+    </div>
+
+    <h2>我的題目</h2>
+    <div class="card" id="customList"></div>
+
+    <div class="row">
+      <button class="btn gray" style="flex:1" onclick="refreshPool(true)">上網更新題庫</button>
+      <button class="btn gray" style="flex:1" onclick="resetSeen()">重新洗牌</button>
+    </div>
+    <button class="btn green" id="doneBtn" onclick="closeSettings()">完成，開始玩</button>
+  </div>
+</div>
+
+<script>
+/* 內建題庫共 1355 題，分台灣／亞洲／韓星／歐美／NBA球星等 14 類，台灣藝人最多；每位都確認過維基百科有照片。
+   韓星 161 位（BTS、BLACKPINK、TWICE、SEVENTEEN 等團體與成員，加上韓國演員、主持人）；
+   NBA球星 128 位（現役 67＋傳奇 61，含林書豪、姚明）。韓星原本在亞洲藝人、NBA 球員原本在國際運動，
+   都移到自己的分類，混選不會重複出題。
+   另外會上網抓中文維基熱門人物補進來（見 fetchOnline），全部去重、不重複出題。
+   每筆是 [答案顯示名, 中文維基條目, 英文維基條目(備援)]，只寫字串代表顯示名＝中文條目。 */
+const BUILTIN={
+  twPolitics:[
+    "蔡英文","賴清德","蕭美琴","柯文哲","韓國瑜","蔣萬安","盧秀燕","馬英九","陳水扁","李登輝","朱立倫","侯友宜","陳其邁","黃國昌","黃偉哲","鄭文燦","林佳龍","蘇貞昌","陳建仁",
+    "游錫堃","王金平","謝長廷","呂秀蓮","連戰","宋楚瑜","郭台銘","張善政","高虹安","林智堅","柯建銘","傅崐萁","徐巧芯","王世堅","苗博雅","吳思瑤","沈伯洋","黃捷","林昶佐",
+    "陳時中","唐鳳","高嘉瑜","陳菊","鄭麗君","卓榮泰","顧立雄","吳釗燮","趙少康","江啟臣","洪秀柱","郝龍斌","蔣經國","蔣中正","孫中山","王鴻薇","謝龍介","柯志恩","林右昌",
+    "陳亭妃","蘇巧慧","何欣純"
+  ],
+  intlPolitics:[
+    "習近平",["川普","唐納·川普",null],["拜登","喬·拜登",null],["歐巴馬","巴拉克·歐巴馬",null],"澤倫斯基",["普丁","弗拉基米爾·普丁",null],"安倍晉三","高市早苗",
+    "馬克宏",["梅克爾","安格拉·梅克爾",null],"金正恩","尹錫悅","李在明","莫迪",["賀錦麗","卡瑪拉·哈里斯",null],["希拉蕊","希拉里·克林頓",null],
+    ["查爾斯三世","查爾斯三世","Charles III"],["伊莉莎白二世","伊莉莎白二世","Elizabeth II"],
+    ["黛安娜王妃","威爾斯王妃戴安娜","Diana, Princess of Wales"],["教宗方濟各","方濟各","Pope Francis"],["曼德拉","納爾遜·曼德拉",null],
+    ["甘地","莫罕達斯·卡拉姆昌德·甘地","Mahatma Gandhi"],["邱吉爾","溫斯頓·邱吉爾",null],["強生","鮑里斯·約翰遜",null],
+    ["杜特蒂","羅德里戈·杜特爾特","Rodrigo Duterte"],"小馬可仕","岸田文雄","菅義偉","文在寅","朴槿惠","李光耀","胡志明","毛澤東","鄧小平","江澤民","胡錦濤","溫家寶",
+    "李克強","王毅"
+  ],
+  twEnt:[
+    "周杰倫","蔡依林",["五月天阿信","阿信 (歌手)",null],"張惠妹","羅志祥","楊丞琳","伍佰","江蕙","蕭敬騰","田馥甄","林宥嘉","韋禮安","吳青峰","陳綺貞","徐佳瑩","盧廣仲",
+    "動力火車","玖壹壹",["瘦子E.SO","陳昱榕",null],"高爾宣","婁峻碩","炎亞綸","汪東城","王心凌","張韶涵","梁靜茹","王力宏","陶喆","潘瑋柏","林志炫","張信哲","李宗盛",
+    "羅大佑","費玉清","鳳飛飛","鄧麗君","彭于晏","許光漢","柯震東","陳柏霖","阮經天","張孝全","鳳小岳","賈靜雯","林心如","林依晨","陳喬恩","楊謹華","謝盈萱","柯佳嬿","吳慷仁",
+    "劉冠廷","邱澤","張鈞甯","桂綸鎂","舒淇","林志玲","王淨","宋芸樺","陳意涵","郭雪芙","吳宗憲","胡瓜",["小S","徐熙娣",null],["大S","徐熙媛",null],"蔡康永",
+    "陶晶瑩","曾國城","張菲","澎恰恰","許效舜","白冰冰","沈玉琳","吳姍儒","納豆","坤達","周渝民",["明道","明道","Ming Dao"],"鄭元暢","郭采潔","安心亞","黃子佼",
+    "周子瑜","金城武",["張震","張震","Chang Chen"],"李安","侯孝賢",["魏德聖","魏德聖","Wei Te-sheng"],"九把刀","謝金燕","豬哥亮","余天","葉啟田",
+    ["王識賢","王識賢","Wang Shih-hsien"],"翁立友","張秀卿","黃乙玲","詹雅雯",["許富凱","許富凱","Henry Hsu"],"蕭煌奇","楊宗緯","蕭亞軒","任賢齊","蘇有朋",
+    "吳奇隆","林志穎","朱孝天","吳建豪","陳嘉樺","任家萱","曾之喬","夏于喬","范瑋琪","侯佩岑","林熙蕾","徐若瑄","庾澄慶","張震嶽","周興哲","吳克群","楊祐寧","藍正龍",
+    ["王柏傑","王柏傑","Wang Po-chieh"],"劉以豪","施柏宇","范少勳","曾敬驊","陳昊森","林柏宏","謝欣穎","郭書瑤","孟耿如","陳淑芳","李國毅","傅孟柏","温昇豪",
+    ["張小燕","張小燕","Chang Hsiao-yen"],"董至成","唐從聖",["NONO","陳宣裕",null],"浩子","籃籃","林襄","鼓鼓","蕭秉治","告五人","滅火器","茄子蛋","蔡旻佑",
+    "魏如萱","艾怡良",["家家","家家","Jia Jia (singer)"],"舒米恩","謝和弦","大支","蛋堡","李英宏",["鄭宜農","鄭宜農","Enno Cheng"],"洪佩瑜","持修",
+    "楊乃文","順子","陳珊妮","許茹芸","彭佳慧","辛曉琪","萬芳",["黃小琥","黃小琥","Tiger Huang"],"潘越雲","齊豫","蔡琴","蔡小虎","陳盈潔","李千娜","曾心梅","向蕙玲",
+    "朱海君","曹雅雯",["Lulu","黃路梓茵","Lulu Huang"],["孫翠鳳","孫翠鳳","Sun Tsui-feng"],"孫協志","楊麗花","謝祖武","陳隨意",
+    ["檢場","檢場","Chien Chang"],"蔡頭","狄鶯"
+  ],
+  asiaEnt:[
+    ["梅艷芳","梅艷芳","Anita Mui"],"張國榮","劉德華","郭富城","張學友","黎明","周星馳","成龍","李連杰","甄子丹","梁朝偉","劉嘉玲","王菲","那英","周深","薛之謙",
+    "肖戰","王一博","迪麗熱巴","楊冪","趙麗穎","劉亦菲","范冰冰","黃渤",["沈騰","沈騰","Shen Teng"],"鄧超","孫儷","胡歌","霍建華","周潤發","古天樂","吳彥祖",
+    "木村拓哉","新垣結衣","石原聰美","濱崎步","宇多田光","林俊傑","孫燕姿","周華健","鄧紫棋","李宇春",["華晨宇","華晨宇","Hua Chenyu"],
+    "張藝興","鹿晗","蔡徐坤","易烊千璽","王俊凱","關曉彤","楊紫","白敬亭",["張若昀","張若昀","Zhang Ruoyun"],"靳東","陳道明","葛優","姜文","張藝謀","王家衛",
+    "梁家輝","任達華","黃秋生","吳鎮宇","張家輝","謝霆鋒","陳奕迅","容祖兒","楊千嬅","鄭秀文","梁詠琪","李克勤","譚詠麟","許冠傑","汪明荃","趙雅芝","周慧敏","鍾楚紅","張曼玉",
+    "鞏俐","章子怡","周迅","湯唯","倪妮",
+    "綾瀨遙","長澤雅美","深田恭子","廣末涼子","堺雅人","阿部寬","妻夫木聰","佐藤健",
+    "山崎賢人","菅田將暉",["二宮和也","二宮和也","Kazunari Ninomiya"],"櫻井翔","松本潤","福山雅治",["倉木麻衣","倉木麻衣","Mai Kuraki"],"中島美嘉","安室奈美惠",
+    "椎名林檎","藤井風",["LiSA","織部里沙","LiSA (Japanese musician, born 1987)"],"宮崎駿","新海誠","北野武","役所廣司","渡邊謙","真田廣之","李榮浩",
+    ["Bii","畢書盡",null],"馮小剛","徐克","杜琪峯","吳宇森","陳可辛","爾冬陞","許鞍華","關錦鵬","黃明志","何韻詩","盧凱彤","梁漢文","錢嘉樂","草蜢",
+    "陳小春","林曉峰","蘇永康","蔡健雅","林憶蓮","杜德偉","許志安","戴佩妮","方大同","謝天華","鄭中基","莫文蔚"
+  ],
+  kStars:[
+    ["BTS", "防彈少年團", "BTS"],["BLACKPINK", "BLACKPINK", "Blackpink"],["TWICE", "TWICE", "Twice"],["SEVENTEEN", "SEVENTEEN (組合)", "Seventeen (South Korean band)"],
+    ["Stray Kids", "Stray Kids", "Stray Kids"],["aespa", "Aespa", "Aespa"],["IVE", "IVE", "Ive (group)"],["NewJeans", "NewJeans", "NewJeans"],
+    ["LE SSERAFIM", "LE SSERAFIM", "Le Sserafim"],["EXO", "EXO", "Exo"],["Super Junior", "Super Junior", "Super Junior"],["BIGBANG", "BIGBANG", "BigBang (South Korean band)"],
+    ["少女時代", "少女時代", "Girls' Generation"],["SHINee", "SHINee", "Shinee"],["Red Velvet", "Red Velvet", "Red Velvet (group)"],["(G)I-DLE", "I-dle", "I-dle"],
+    ["ITZY", "ITZY", "Itzy"],["ENHYPEN", "ENHYPEN", "Enhypen"],["TXT", "TOMORROW X TOGETHER", "Tomorrow X Together"],["ATEEZ", "ATEEZ", "Ateez"],
+    ["RIIZE", "RIIZE", "Riize"],["BABYMONSTER", "BABYMONSTER", "Babymonster"],["MAMAMOO", "MAMAMOO", "Mamamoo"],["Apink", "Apink", "Apink"],
+    ["2NE1", "2NE1", "2NE1"],["東方神起", "東方神起", "TVXQ"],["CNBLUE", "CNBLUE", "CNBlue"],["DAY6", "DAY6", "Day6"],
+    ["ILLIT", "ILLIT", "Illit"],["BOYNEXTDOOR", "BOYNEXTDOOR", "BoyNextDoor"],["NMIXX", "NMIXX", "Nmixx"],["ZEROBASEONE", "ZEROBASEONE", "Zerobaseone"],
+    ["RM", "金南俊", "RM (musician)"],["Jin", "金碩珍", "Jin (singer)"],["SUGA", "閔玧其", "Suga"],["j-hope", "鄭號錫", "J-Hope"],
+    ["Jimin", "朴智旻", "Jimin"],["V金泰亨", "V (防弹少年团)", "V (singer)"],["Jung Kook", "田柾國", "Jung Kook"],["Jisoo", "Jisoo", "Jisoo"],
+    ["Jennie", "金珍妮", "Jennie (singer)"],["Rosé", "朴彩英", "Rosé (singer)"],["Lisa", "Lisa (泰國歌手)", "Lisa (rapper)"],["娜璉", "林娜璉", "Nayeon"],
+    ["Momo", "平井桃", "Momo Hirai"],["Sana", "湊崎紗夏", "Sana (singer)"],["志效", "朴志效", "Jihyo"],["Mina", "名井南", "Mina (singer, born 1997)"],
+    ["多賢", "金多賢", "Dahyun"],["GD", "權志龍", "G-Dragon"],["太陽", "太陽 (歌手)", "Taeyang"],["IU", "李知恩", "IU (singer)"],
+    ["PSY", "朴載相", "Psy"],["李孝利", "李孝利", "Lee Hyori"],["Rain", "鄭智薰", "Rain (entertainer)"],["泫雅", "金泫雅", "Hyuna"],
+    ["太妍", "金太妍", "Taeyeon"],["潤娥", "林潤娥", "Im Yoon-ah"],["Tiffany", "黃美英", "Tiffany Young"],["邊伯賢", "邊伯賢", "Baekhyun"],
+    ["朴燦烈", "朴燦烈", "Park Chan-yeol"],["吳世勳", "吳世勳", "Oh Se-hun"],["Kai金鍾仁", "金鍾仁", "Kai (entertainer, born 1994)"],["利特", "朴正洙", "Leeteuk"],
+    ["金希澈", "金希澈", "Kim Hee-chul"],["銀赫", "李赫宰", "Eunhyuk"],["始源", "崔始源", "Choi Si-won"],["泰民", "李泰民", "Taemin"],
+    ["Key", "金起範", "Key (entertainer)"],["Irene", "裴柱現", "Irene (singer)"],["Joy", "朴秀榮", "Joy (singer)"],["華莎", "安惠真", "Hwasa"],
+    ["張員瑛", "張員瑛", "Jang Won-young"],["安俞真", "安俞真", "An Yu-jin"],["李瑞", "李賢瑞", "Lee Seo"],["秋天", "金秋天", "Gaeul"],
+    ["Karina", "劉知珉", "Karina (South Korean singer)"],["Winter", "金旼炡", "Winter (singer)"],["Minji", "金玟池", "Minji (singer)"],["Hanni", "范玉欣", "Hanni (singer)"],
+    ["Haerin", "姜諧潾", "Haerin"],["Hyein", "Hyein", "Hyein"],["金采源", "金采源", "Kim Chae-won"],["宮脇咲良", "宮脇咲良", "Sakura Miyawaki"],
+    ["許允眞", "許允眞", "Huh Yun-jin"],["洪恩採", "洪恩採", "Hong Eun-chae"],["珉奎", "金珉奎", "Mingyu"],["淨漢", "尹淨漢", "Jeonghan"],
+    ["Hoshi", "權順榮", "Hoshi (singer)"],["Woozi", "李知勳", "Woozi"],["勝寛", "夫勝寛", "Seungkwan"],["黃鉉辰", "黃鉉辰", "Hyunjin"],
+    ["Felix", "李龍馥", "Felix (rapper)"],["方燦", "方燦", "Bang Chan"],["韓知城", "韓知城", "Han (rapper)"],["趙美延", "趙美延", "Miyeon"],
+    ["宋雨琦", "宋雨琦", "Yuqi"],["田小娟", "田小娟", "Jeon So-yeon"],["葉舒華", "葉舒華", "Shuhua"],["黃禮志", "黃禮志", "Yeji"],
+    ["崔然竣", "崔然竣", "Yeonjun"],["崔秀彬", "崔秀彬", "Soobin"],["朴成訓", "朴成訓", "Park Sung-hoon"],["沈載倫", "沈載倫", "Jake (singer)"],
+    ["安芝儇", "安芝儇", "An Ji-hyeon"],["邊荷律", "邊荷律", "Byun Ha-yul"],["李敏鎬", "李敏鎬", "Lee Min-ho"],["金秀賢", "金秀賢", "Kim Soo-hyun"],
+    ["玄彬", "玄彬", "Hyun Bin"],["孔劉", "孔劉", "Gong Yoo"],["李棟旭", "李棟旭", "Lee Dong-wook"],["朴寶劍", "朴寶劍", "Park Bo-gum"],
+    ["車銀優", "車銀優", "Cha Eun-woo"],["朴敘俊", "朴敘俊", "Park Seo-joon"],["宋仲基", "宋仲基", "Song Joong-ki"],["都敬秀", "都敬秀", "Doh Kyung-soo"],
+    ["李政宰", "李政宰", "Lee Jung-jae"],["鄭雨盛", "鄭雨盛", "Jung Woo-sung"],["李秉憲", "李秉憲", "Lee Byung-hun"],["宋康昊", "宋康昊", "Song Kang-ho"],
+    ["崔岷植", "崔岷植", "Choi Min-sik"],["馬東錫", "馬東錫", "Ma Dong-seok"],["劉亞仁", "劉亞仁", "Yoo Ah-in"],["池昌旭", "池昌旭", "Ji Chang-wook"],
+    ["李鐘碩", "李鐘碩", "Lee Jong-suk"],["南柱赫", "南柱赫", "Nam Joo-hyuk"],["丁海寅", "丁海寅", "Jung Hae-in"],["朴炯植", "朴炯植", "Park Hyung-sik"],
+    ["曹政奭", "曹政奭", "Jo Jung-suk"],["邊佑錫", "邊佑錫", "Byeon Woo-seok"],["金宣虎", "金宣虎", "Kim Seon-ho"],["李到晛", "李到晛", "Lee Do-hyun"],
+    ["安孝燮", "安孝燮", "Ahn Hyo-seop"],["宋江", "宋江 (演員)", "Song Kang"],["金路雲", "金錫佑", "Rowoon"],["宋慧喬", "宋慧喬", "Song Hye-kyo"],
+    ["全智賢", "全智賢", "Jun Ji-hyun"],["孫藝真", "孫藝真", "Son Ye-jin"],["金高銀", "金高銀", "Kim Go-eun"],["韓韶禧", "韓韶禧", "Han So-hee"],
+    ["金智媛", "金智媛", "Kim Ji-won"],["朴敏英", "朴敏英", "Park Min-young"],["申敏兒", "申敏兒", "Shin Min-a"],["孔曉振", "孔曉振", "Gong Hyo-jin"],
+    ["金泰梨", "金泰梨", "Kim Tae-ri"],["裴秀智", "裴秀智", "Bae Suzy"],["李聖經", "李聖經", "Lee Sung-kyung"],["金裕貞", "金裕貞", "Kim Yoo-jung"],
+    ["金所泫", "金所泫", "Kim So-hyun"],["朴信惠", "朴信惠", "Park Shin-hye"],["韓孝周", "韓孝周", "Han Hyo-joo"],["金多美", "金多美", "Kim Da-mi"],
+    ["朴恩斌", "朴恩斌", "Park Eun-bin"],["高允貞", "高允貞", "Go Youn-jung"],["金惠允", "金惠允", "Kim Hye-yoon"],["金世正", "金世正", "Kim Se-jeong"],
+    ["劉在錫", "劉在錫", "Yoo Jae-suk"],["姜鎬童", "姜鎬童", "Kang Ho-dong"],["李光洙", "李光洙", "Lee Kwang-soo"],["金鍾國", "金鍾國", "Kim Jong-kook"],
+    ["宋智孝", "宋智孝", "Song Ji-hyo"]
+  ],
+  westEnt:[
+    ["泰勒絲","泰勒·斯威夫特",null],["阿湯哥","湯姆·克魯斯",null],["李奧納多","萊昂納多·迪卡普里奧",null],["女神卡卡","Lady Gaga",null],
+    ["賈斯汀·比伯","賈斯汀·比伯","Justin Bieber"],["艾德·希蘭","艾德·希蘭","Ed Sheeran"],["湯姆·霍蘭德","湯姆·霍蘭德","Tom Holland"],
+    ["巨石強森","道恩·強森","Dwayne Johnson"],["基努李維","基努·里維斯","Keanu Reeves"],["安海瑟薇","安妮·海瑟薇",null],"艾瑪·華森",
+    ["小勞勃·道尼","小勞勃·道尼","Robert Downey Jr."],["克里斯·漢斯沃","克里斯·海姆斯沃斯",null],["克里斯·伊凡","克里斯·伊凡","Chris Evans"],
+    ["史嘉蕾·喬韓森","斯嘉麗·約翰遜","Scarlett Johansson"],["傑森·史塔森","傑森·史達森","Jason Statham"],["馮·迪索","馮·迪索","Vin Diesel"],
+    ["保羅·沃克","保羅·沃克","Paul Walker"],["強尼·戴普","約翰尼·德普","Johnny Depp"],["布萊德·彼特","布拉德·皮特",null],
+    ["安潔莉娜·裘莉","安吉麗娜·朱莉","Angelina Jolie"],["湯姆·漢克斯","湯姆·漢克斯","Tom Hanks"],["威爾·史密斯","威爾·史密斯","Will Smith"],
+    ["摩根·費里曼","摩根·弗里曼",null],["哈里遜·福特","哈里森·福特",null],["阿諾·史瓦辛格","阿諾·施瓦辛格",null],
+    ["席維斯·史特龍","西爾維斯特·史泰龍","Sylvester Stallone"],["布魯斯·威利","布魯斯·威利斯","Bruce Willis"],["金·凱瑞","金·凱瑞","Jim Carrey"],
+    ["羅賓·威廉斯","羅賓·威廉斯","Robin Williams"],["休·傑克曼","休·傑克曼","Hugh Jackman"],["萊恩·雷諾斯","瑞安·雷諾茲",null],
+    ["克里斯·普瑞特","克里斯·普拉特",null],["席尼·墨菲","基利安·墨菲",null],["麥特·戴蒙","馬特·達蒙","Matt Damon"],
+    ["班·艾佛列克","本·阿弗萊克","Ben Affleck"],["喬治·克隆尼","喬治·克魯尼","George Clooney"],["茱莉亞·羅勃茲","朱莉婭·羅伯茨","Julia Roberts"],
+    ["梅莉·史翠普","梅麗爾·斯特里普","Meryl Streep"],["凱特·溫絲蕾","凱特·溫斯萊特","Kate Winslet"],["娜塔莉·波曼","娜塔莉·波特曼",null],
+    ["瑪格·羅比","瑪格特·羅比","Margot Robbie"],["千黛亞","贊達亞",null],["提摩西·夏勒梅","蒂莫西·柴勒梅德",null],
+    ["哈利·史泰爾斯","哈里·斯泰爾斯","Harry Styles"],["怪奇比莉","比莉·艾利什",null],["亞莉安娜","愛莉安娜·格蘭德","Ariana Grande"],
+    ["席琳娜","賽琳娜·戈麥斯","Selena Gomez"],["麥莉·希拉","麥莉·賽勒斯","Miley Cyrus"],["蕾哈娜","蕾哈娜","Rihanna"],["碧昂絲","碧昂絲","Beyoncé"],
+    ["愛黛兒","阿黛爾","Adele"],["火星人布魯諾","布魯諾·馬爾斯","Bruno Mars"],["麥可·傑克森","邁克爾·傑克遜",null],["瑪丹娜","麥當娜",null],
+    ["惠妮·休斯頓","惠特妮·休斯頓","Whitney Houston"],["席琳·狄翁","席琳·迪翁",null],["夏奇拉","夏奇拉","Shakira"],
+    ["凱蒂·佩芮","凱蒂·佩里","Katy Perry"],["阿姆","埃米納姆",null],["德瑞克","德雷克","Drake (musician)"],["威肯","威肯","The Weeknd"],
+    ["杜娃·黎波","杜阿·利帕",null],["奧莉維亞·羅德里戈","奧利維亞·羅德里戈","Olivia Rodrigo"],["豆豆先生","羅溫·艾金森",null],
+    ["丹尼爾·雷德克里夫","丹尼爾·雷德克里夫","Daniel Radcliffe"],["丹尼爾·克雷格","丹尼爾·克雷格","Daniel Craig"],["班奈狄克·康柏拜區","本尼迪克特·康伯巴奇",null],
+    ["湯姆·希德斯頓","湯姆·希德勒斯頓","Tom Hiddleston"],["亨利·卡維爾","亨利·卡維爾","Henry Cavill"],["蓋兒·加朵","蓋爾·加朵","Gal Gadot"],
+    ["傑森·摩莫亞","傑森·莫瑪","Jason Momoa"],["佛蘿倫絲·普伊","佛羅倫斯·皮尤","Florence Pugh"],["安雅·泰勒-喬伊","安雅·泰勒-喬伊","Anya Taylor-Joy"],
+    ["珍娜·奧特嘉","珍娜·奧爾特加","Jenna Ortega"],["米莉·芭比·布朗","米莉·博比·布朗",null],["瑪麗蓮·夢露","瑪麗蓮·夢露","Marilyn Monroe"],
+    ["奧黛麗·赫本","奧黛麗·赫本","Audrey Hepburn"],["卓別林","查理·卓別林",null],["貓王","埃爾維斯·普雷斯利","Elvis Presley"],
+    ["保羅·麥卡尼","保羅·麥卡特尼","Paul McCartney"],["約翰·藍儂","約翰·列儂",null],["艾爾頓·強","埃爾頓·約翰",null],
+    ["大衛·鮑伊","大衛·鮑伊","David Bowie"],["弗雷迪·墨丘里","弗雷迪·默丘里",null],["亞當·李維","亞當·萊文","Adam Levine"],
+    ["克里斯·馬汀","克里斯·馬丁",null],["邦喬飛","喬恩·邦喬維","Jon Bon Jovi"],["珍妮佛·勞倫斯","詹妮弗·勞倫斯","Jennifer Lawrence"],
+    ["艾瑪·史東","艾瑪·斯通","Emma Stone"],["瑞絲·薇斯朋","瑞茜·威瑟斯彭",null],["安德魯·加菲爾德","安德魯·加菲爾德","Andrew Garfield"],
+    ["托比·麥奎爾","托比·馬奎爾","Tobey Maguire"],["詹姆斯·麥艾維","詹姆斯·麥卡沃伊","James McAvoy"],
+    ["麥可·法斯賓達","邁克爾·法斯賓德","Michael Fassbender"],["伊卓瑞斯·艾巴","伊德瑞斯·艾爾巴","Idris Elba"],["查德威克·鮑斯曼","查德維克·博斯曼",null],
+    ["麥可·B·喬丹","邁克爾·B·喬丹","Michael B. Jordan"],["路пита·尼詠歐","露皮塔·尼永奧","Lupita Nyong'o"],
+    ["維奧拉·戴維斯","維奧拉·戴維斯","Viola Davis"],["丹佐·華盛頓","丹澤爾·華盛頓","Denzel Washington"],
+    ["山繆·傑克森","塞繆爾·傑克遜","Samuel L. Jackson"],["勞勃·狄尼洛","羅伯特·德尼羅",null],["艾爾·帕西諾","阿爾·帕西諾","Al Pacino"],
+    ["傑克·尼克遜","傑克·尼科爾森","Jack Nicholson"],["安東尼·霍普金斯","安東尼·霍普金斯","Anthony Hopkins"],
+    ["伊恩·麥克連","伊恩·麥凱倫","Ian McKellen"],["派屈克·史都華","帕特里克·斯圖爾特","Patrick Stewart"],["休·葛蘭","休·格蘭特","Hugh Grant"],
+    ["柯林·佛斯","科林·費爾斯",null],["裘德·洛","裘德·洛","Jude Law"]
+  ],
+  twSports:[
+    "戴資穎","王建民","郭婞淳",["李洋","李洋","Lee Yang"],"王齊麟","林書豪","林昀儒","李智凱","楊勇緯","周天成","鄭怡靜","陳傑憲","林智勝","彭政閔","陳金鋒","曹錦輝",
+    "郭泓志","張育成","鄭宗哲","江少慶","古林睿煬",["徐若熙","徐若熙","Hsu Jo-hsi"],"陳晨威",["吉力吉撈","吉力吉撈·鞏冠",null],"陽岱鋼","林威助","陳信安","田壘",
+    "林志傑","高國豪","林庭謙","莊智淵","謝淑薇","詹詠然","盧彥勳","潘政琮","曾雅妮","羅嘉翎","林郁婷","陳念琴","湯智鈞","王冠閎","唐嘉鴻","王子維","林昱珉","曾峻岳","陳冠宇",
+    "王維中",["胡智為","胡智為","Hu Chih-wei"],"吳念庭","王柏融","蘇智傑","陳俊秀",["許基宏","許基宏","Hsu Chi-hung"],"江坤宇","岳東華","朱育賢","黃子鵬",
+    "孫易磊","林家正","張奕","宋家豪","潘威倫","高國輝","周思齊",["張志豪","張志豪","Chang Chih-hao"],"林益全","胡金龍","林哲瑄","高志綱","洪一中","曾豪駒","林岳平",
+    "陳盈駿","周儀翔","謝亞軒","林俊吉",["阿巴西","阿巴西","Mohammad Al Bachir Gadiaga"],"曾文鼎","蔡文誠","方莞靈","陳玟卉","吳詩儀","黃筱雯","甘家葳",
+    "丁華恬","許玟琪","李佳馨","葉宏蔚","胡綾芳","楊博涵","盧敬堯","邱相榤","林俊易","李佳豪","白馭珀","宋碩芸","曾俊欣","許育修","吳東霖","葛藍喬安娜","梁恩碩","陳思羽",
+    "黃怡樺","高承睿","黃渼茜","雷千瑩","魏均珩","詹皓晴","楊宗樺","謝政鵬","莊吉生","何承叡","王宇佐"
+  ],
+  intlSports:[
+    "大谷翔平",["梅西","利昂內爾·梅西","Lionel Messi"],
+    ["C羅","克里斯蒂亞諾·羅納爾多","Cristiano Ronaldo"],"內馬爾",["姆巴佩","基利安·姆巴佩",null],["費德勒","羅傑·費德勒",null],
+    ["納達爾","拉斐爾·納達爾",null],["喬科維奇","諾瓦克·德約科維奇",null],["伍茲","泰格·伍茲","Tiger Woods"],
+    "羽生結弦","孫興慜","林丹","李宗偉","桃田賢斗","安洗瑩","山口茜",["馬龍","馬龍","Ma Long"],
+    ["全紅嬋","全紅嬋","Quan Hongchan"],["哈蘭德","哈蘭德","Erling Haaland"],["薩拉赫","薩拉赫","Mohamed Salah"],"哈里·凱恩",
+    ["德布勞內","德布勞內","Kevin De Bruyne"],"拉明·亞馬爾","維尼修斯",["貝林漢姆","貝林漢姆","Jude Bellingham"],"莫德里奇",
+    ["萊萬多夫斯基","萊萬多夫斯基","Robert Lewandowski"],"本澤馬",["伊布拉希莫維奇","伊布拉希莫維奇","Zlatan Ibrahimović"],
+    ["皮克","皮克","Gerard Piqué"],["拉莫斯","拉莫斯","Sergio Ramos"],["諾伊爾","諾伊爾","Manuel Neuer"],
+    ["布馮","布馮","Gianluigi Buffon"],"席丹","羅納度","小羅納度","卡卡","貝克漢",["傑拉德","傑拉德","Steven Gerrard"],
+    ["蘭帕德","蘭帕德","Frank Lampard"],["亨利","亨利","Thierry Henry"],
+    ["賈吉","賈吉","Aaron Judge"],"胡安·索托",
+    ["貝茲","貝茲","Mookie Betts"],["楚奧特","楚奧特","Mike Trout"],["柯蕭","柯蕭","Clayton Kershaw"],["薛澤","薛澤","Max Scherzer"],
+    "韋蘭德",["馬查多","馬查多","Manny Machado"],["哈波","哈波","Bryce Harper"],["弗里曼","弗里曼","Freddie Freeman"],
+    ["阿庫尼亞","阿庫尼亞","Ronald Acuña Jr."],"達比修有","山本由伸","佐佐木朗希","村上宗隆","吉田正尚","鈴木誠也","柳賢振","金河成","李政厚",
+    ["阿爾卡拉斯","阿爾卡拉斯","Carlos Alcaraz"],["辛納","辛納","Jannik Sinner"],["梅德韋傑夫","梅德韋傑夫","Daniil Medvedev"],
+    ["茲維列夫","茲維列夫","Alexander Zverev"],"小威廉絲","大威廉絲","大坂直美",["斯威雅蒂","斯威雅蒂","Iga Świątek"],"高芙",
+    ["莎巴蓮卡","莎巴蓮卡","Aryna Sabalenka"],["萊巴金娜","萊巴金娜","Elena Rybakina"],["鄭欽文","鄭欽文","Zheng Qinwen"],
+    ["博爾特","博爾特","Usain Bolt"],["派普斯","派普斯","Michael Phelps"],["萊德基","萊德基","Katie Ledecky"],
+    ["拜爾斯","拜爾斯","Simone Biles"],"孫楊",["蘇炳添","蘇炳添","Su Bingtian"],"樊振東",["王楚欽","王楚欽","Wang Chuqin"],"孫穎莎","陳夢","石宇奇",
+    "安賽龍",["陳雨菲","陳雨菲","Chen Yufei"],["辛度","辛度","P. V. Sindhu"],"奧原希望","馬琳","李梓嘉","昆拉武特",
+    ["金廷","金廷","Anthony Sinisuka Ginting"],["喬納坦·克里斯蒂","喬納坦·克里斯蒂","Jonatan Christie"],"伍家朗",
+    ["駱建佑","駱建佑","Loh Kean Yew"],"劉翔"
+  ],
+  nbaStars:[
+    ["柯瑞","史蒂芬·柯瑞","Stephen Curry"],["詹姆斯","勒布朗·詹姆斯","LeBron James"],["杜蘭特","凱文·杜蘭特","Kevin Durant"],
+    ["字母哥","揚尼斯·安戴托昆波","Giannis Antetokounmpo"],["約基奇","尼古拉·約基奇","Nikola Jokić"],["唐西奇","盧卡·唐西奇","Luka Dončić"],
+    ["恩比德","喬爾·恩比德","Joel Embiid"],["塔圖姆","傑森·塔圖姆","Jayson Tatum"],["巴特勒","吉米·巴特勒","Jimmy Butler"],
+    ["里拉德","達米安·里拉德","Damian Lillard"],["哈登","詹姆斯·哈登","James Harden"],["威斯布魯克","羅素·威斯布魯克","Russell Westbrook"],
+    ["厄文","凱里·厄文","Kyrie Irving"],["克雷·湯普森","克雷·湯普森","Klay Thompson"],["卓雷蒙·格林","卓雷蒙·格林","Draymond Green"],
+    ["安東尼·戴維斯","安東尼·戴維斯","Anthony Davis"],["雷納德","科懷·雷納德","Kawhi Leonard"],["保羅·喬治","保羅·喬治","Paul George"],
+    ["德文·布克","德文·布克","Devin Booker"],["崔·楊","特雷·楊","Trae Young"],["SGA亞歷山大","謝伊·吉爾傑斯-亞歷山大","Shai Gilgeous-Alexander"],
+    ["溫班亞瑪","維克托·文班亞馬","Victor Wembanyama"],["安東尼·愛德華茲","安東尼·愛德華茲 (籃球運動員)","Anthony Edwards (basketball)"],["莫蘭特","賈·莫蘭特","Ja Morant"],
+    ["錫安·威廉森","錫安·威廉姆森","Zion Williamson"],["哈利伯頓","泰瑞斯·哈利伯頓","Tyrese Haliburton"],["布朗森","傑倫·布朗森","Jalen Brunson"],
+    ["米契爾","多諾萬·米切爾","Donovan Mitchell"],["傑倫·布朗","傑倫·布朗","Jaylen Brown"],["阿德巴約","巴姆·阿德巴約","Bam Adebayo"],
+    ["沙波尼斯","多曼塔斯·薩博尼斯","Domantas Sabonis"],["福克斯","德阿隆·福克斯","De'Aaron Fox"],["馬克西","泰瑞斯·馬克西","Tyrese Maxey"],
+    ["康寧漢","凱德·康寧漢","Cade Cunningham"],["班切羅","保羅·班切羅","Paolo Banchero"],["法蘭茲·華格納","弗朗茨·瓦格納","Franz Wagner"],
+    ["森根","阿爾佩倫·申京","Alperen Şengün"],["莫布里","埃文·莫布里","Evan Mobley"],["賈蘭德","達瑞斯·加蘭","Darius Garland"],
+    ["拉文","扎克·拉文","Zach LaVine"],["德羅展","德瑪爾·德羅贊","DeMar DeRozan"],["武切維奇","尼古拉·武切維奇","Nikola Vučević"],
+    ["波爾辛吉斯","克里斯塔普斯·波爾辛吉斯","Kristaps Porziņģis"],["哈勒戴","朱·霍勒迪","Jrue Holiday"],["德瑞克·懷特","德瑞克·懷特","Derrick White"],
+    ["里夫斯","奧斯汀·里夫斯","Austin Reaves"],["小傑倫·傑克森","小賈倫·傑克遜","Jaren Jackson Jr."],["貝恩","戴斯蒙德·貝恩","Desmond Bane"],
+    ["賈馬爾·穆雷","賈馬爾·穆雷","Jamal Murray"],["亞倫·高登","阿隆·戈登","Aaron Gordon"],["小麥可·波特","小邁克爾·波特","Michael Porter Jr."],
+    ["戈貝爾","魯迪·戈貝爾","Rudy Gobert"],["唐斯","卡爾-安東尼·唐斯","Karl-Anthony Towns"],["蘭德爾","朱利葉斯·蘭德爾","Julius Randle"],
+    ["希羅","泰勒·希羅","Tyler Herro"],["拉梅洛·鮑爾","拉梅洛·鮑爾","LaMelo Ball"],["史考提·巴恩斯","斯科蒂·巴恩斯","Scottie Barnes"],
+    ["英格拉姆","布蘭登·英格拉姆","Brandon Ingram"],["麥凱倫","C·J·麥凱倫","CJ McCollum"],["比爾","布萊德利·比爾","Bradley Beal"],
+    ["米德爾頓","克里斯·米德爾頓","Khris Middleton"],["布魯克·羅培茲","布魯克·羅培茲","Brook Lopez"],["艾頓","德安德烈·艾頓","Deandre Ayton"],
+    ["弗拉格","庫珀·弗拉格","Cooper Flagg"],["霍姆葛倫","切特·霍姆格倫","Chet Holmgren"],["傑倫·威廉斯","傑倫·威廉斯","Jalen Williams"],
+    ["阿門·湯普森","阿門·湯普森","Amen Thompson"],["喬丹","麥可·喬丹","Michael Jordan"],["科比","科比·布萊恩特","Kobe Bryant"],
+    ["歐尼爾","沙奎爾·歐尼爾","Shaquille O'Neal"],["鄧肯","提姆·鄧肯","Tim Duncan"],["諾威斯基","德克·諾威斯基","Dirk Nowitzki"],
+    ["奈許","史蒂夫·奈許","Steve Nash"],["姚明","姚明","Yao Ming"],["林書豪","林書豪","Jeremy Lin"],
+    ["魔術強森","魔術師約翰遜","Magic Johnson"],["大鳥柏德","拉里·伯德","Larry Bird"],["賈霸","卡里姆·阿布都-賈霸","Kareem Abdul-Jabbar"],
+    ["比爾·羅素","比爾·羅素","Bill Russell"],["張伯倫","威爾特·張伯倫","Wilt Chamberlain"],["艾佛森","艾倫·艾佛森","Allen Iverson"],
+    ["賈奈特","凱文·加內特","Kevin Garnett"],["皮爾斯","保羅·皮爾斯","Paul Pierce"],["雷·艾倫","雷·艾倫","Ray Allen"],
+    ["韋德","德懷恩·韋德","Dwyane Wade"],["波許","克里斯·波什","Chris Bosh"],["卡梅羅·安東尼","卡梅羅·安東尼","Carmelo Anthony"],
+    ["卡特","文斯·卡特","Vince Carter"],["麥葛瑞迪","特雷西·麥克格雷迪","Tracy McGrady"],["巴克利","查爾斯·巴克利","Charles Barkley"],
+    ["卡爾·馬龍","卡爾·馬龍","Karl Malone"],["史塔克頓","約翰·斯托克頓","John Stockton"],["歐拉朱萬","哈基姆·奧拉朱旺","Hakeem Olajuwon"],
+    ["大衛·羅賓森","大衛·羅賓森","David Robinson"],["尤英","派屈克·尤因","Patrick Ewing"],["皮本","斯科蒂·皮蓬","Scottie Pippen"],
+    ["羅德曼","丹尼斯·羅德曼","Dennis Rodman"],["伊塞亞·湯瑪斯","以賽亞·托馬斯","Isiah Thomas"],["德瑞克斯勒","克萊德·德瑞克斯勒","Clyde Drexler"],
+    ["培頓","加里·佩頓","Gary Payton"],["基德","傑森·基德","Jason Kidd"],["東尼·帕克","東尼·帕克","Tony Parker"],
+    ["吉諾比利","馬努·吉諾比利","Manu Ginóbili"],["賈索","保羅·加索爾","Pau Gasol"],["霍華德","德懷特·霍華德","Dwight Howard"],
+    ["羅斯","德瑞克·羅斯","Derrick Rose"],["葛瑞芬","布雷克·格里芬","Blake Griffin"],["克里斯·保羅","克里斯·保羅","Chris Paul"],
+    ["朗多","拉簡·隆多","Rajon Rondo"],["穆湯波","迪肯貝·穆托姆博","Dikembe Mutombo"],["雷吉·米勒","雷吉·米勒","Reggie Miller"],
+    ["威爾金斯","多米尼克·威爾金斯","Dominique Wilkins"],["J博士","朱利葉斯·厄文","Julius Erving"],["摩西·馬龍","摩西·馬龍","Moses Malone"],
+    ["傑瑞·衛斯特","傑里·韋斯特","Jerry West"],["奧斯卡·羅伯森","奧斯卡·羅伯特森","Oscar Robertson"],["貝勒","埃爾金·貝勒","Elgin Baylor"],
+    ["冰人葛文","喬治·格文","George Gervin"],["畢拉普斯","昌西·比盧普斯","Chauncey Billups"],["希德·華萊士","拉希德·華萊士","Rasheed Wallace"],
+    ["葛蘭特·希爾","格蘭特·希爾","Grant Hill"],["哈達威","安芬尼·哈達威","Penny Hardaway"],["莫寧","阿朗佐·莫宁","Alonzo Mourning"],
+    ["韋伯","克里斯·韋伯","Chris Webber"],["肯普","肖恩·坎普","Shawn Kemp"],["馬布里","斯蒂芬·馬布里","Stephon Marbury"],
+    ["伊古達拉","安德烈·伊古達拉","Andre Iguodala"],["洛瑞","凱爾·洛瑞","Kyle Lowry"]
+  ],
+  twCreator:[
+    "蔡阿嘎","Joeman",["館長","陳之漢",null],"千千","理科太太","阿滴","HowHow",["呱吉","邱威傑",null],["博恩","曾博恩",null],"賀瓏",
+    ["志祺七七","張志祺",null],"啾啾鞋","阿翰",["泱泱","吳泱潾",null],"邰智源",["KID","林柏昇",null],"莫彩曦","白癡公主","魚乾",["滴妹","都冠伶",null],
+    ["小玉","朱玉宸",null],["視網膜","陳子見",null],"錫蘭","鄧佳華","勾惡","雪碧","張忠謀","王永慶","林百里","施振榮","超粒方","阿神","巧克力","黃氏兄弟","展榮",
+    "展瑞",["統神","張嘉航",null],["Toyz","劉偉健",null],"大蛇丸","魯蛋","殺梗","王偉忠","孫德榮","邱瓈寬"
+  ],
+  intlCreator:[
+    "MrBeast","PewDiePie",["馬斯克","埃隆·馬斯克",null],"黃仁勳",["祖克柏","馬克·祖克柏",null],["比爾蓋茲","比爾·蓋茨",null],
+    ["貝佐斯","傑夫·貝索斯","Jeff Bezos"],["賈伯斯","史蒂夫·賈伯斯",null],["庫克","蒂姆·庫克","Tim Cook"],["奧特曼","山姆·奧特曼","Sam Altman"],
+    "蘇姿丰","孫正義","馬雲","馬化騰","雷軍","任正非","劉強東",["李彥宏","李彥宏","Robin Li"],"張一鳴",["王興","王興","Wang Xing"],"周鴻禕",
+    ["拉里·佩奇","拉里·佩奇","Larry Page"],["謝爾蓋·布林","謝爾蓋·布林","Sergey Brin"],["納德拉","納德拉","Satya Nadella"],
+    ["皮蔡","皮蔡","Sundar Pichai"],"陳士駿","IShowSpeed",["Kai Cenat","Kai Cenat","Kai Cenat"],
+    ["Logan Paul","Logan Paul","Logan Paul"],["Jake Paul","Jake Paul","Jake Paul"],"KSI","Charli D'Amelio",
+    "Khaby Lame","Mark Rober","李子柒","馮提莫","羅永浩","戈登·拉姆齊","傑米·奧利弗","巴菲特","查理·芒格",["喬治·索羅斯","喬治·索羅斯","George Soros"],
+    ["比爾·阿克曼","比爾·阿克曼","Bill Ackman"],["雷·達里歐","雷·達里歐","Ray Dalio"],"彼得·泰爾",["馬克·庫班","馬克·庫班","Mark Cuban"],"理查·布蘭森",
+    "詹姆斯·戴森"
+  ],
+  anime:[
+    ["哆啦A夢","哆啦A夢","Doraemon"],["蠟筆小新","野原新之助","Crayon Shin-chan"],["櫻桃小丸子","櫻桃小丸子","Chibi Maruko-chan"],
+    ["柯南","江戶川柯南","Detective Conan"],["皮卡丘","皮卡丘","Pikachu"],["Hello Kitty","Hello Kitty","Hello Kitty"],
+    ["龍貓","龍貓","Totoro"],["魯夫","蒙奇·D·魯夫","Monkey D. Luffy"],["麵包超人","麵包超人","Anpanman"],["胖虎","剛田武","Takeshi Goda"],
+    ["靜香","源靜香","Shizuka Minamoto"],["大雄","野比大雄","Nobita Nobi"],["櫻木花道","櫻木花道","Hanamichi Sakuragi"],
+    ["流川楓","流川楓","Kaede Rukawa"],["鳴人","漩渦鳴人","Naruto Uzumaki"],["佐助","宇智波佐助","Sasuke Uchiha"],
+    ["卡卡西","旗木卡卡西","Kakashi Hatake"],["悟空","孫悟空",null],["貝吉達","貝吉塔","Vegeta"],["炭治郎","竈門炭治郎","Tanjiro Kamado"],
+    ["禰豆子","竈門禰豆子","Nezuko Kamado"],["善逸","我妻善逸","Zenitsu Agatsuma"],["伊之助","嘴平伊之助","Inosuke Hashibira"],
+    ["索隆","羅羅亞·索隆","Roronoa Zoro"],["娜美","娜美 (ONE PIECE)","Nami (One Piece)"],["喬巴","東尼東尼·喬巴","Tony Tony Chopper"],
+    ["羅賓","妮可·羅賓","Nico Robin"],"香吉士",["艾斯","波特卡斯·D·艾斯","Portgas D. Ace"],["米卡莎","米卡莎·阿卡曼","Mikasa Ackerman"],
+    ["五條悟","五條悟","Satoru Gojo"],["虎杖悠仁","虎杖悠仁","Yuji Itadori"],["安妮亞","安妮亞·佛傑","Anya Forger"],
+    ["吉伊卡哇","吉伊卡哇","Chiikawa"],["庫洛米","庫洛米","Kuromi"],["大耳狗","大耳狗喜拿","Cinnamoroll"],["布丁狗","布丁狗","Pompompurin"],
+    ["美樂蒂","美樂蒂","My Melody"],"蛋黃哥","懶懶熊",["瑪利歐","瑪利歐","Mario"],["路易吉","路易吉","Luigi (character)"],
+    ["索尼克","刺蝟索尼克","Sonic the Hedgehog"],["卡比","卡比","Kirby (character)"],["林克","林克","Link (The Legend of Zelda)"],
+    ["小智","小智 (寶可夢)","Ash Ketchum"],["超夢","超夢","Mewtwo"],["伊布","伊布","Eevee"],["傑尼龜","傑尼龜","Squirtle"],
+    ["小火龍","小火龍","Charmander"],["妙蛙種子","妙蛙種子","Bulbasaur"],["胖丁","胖丁","Jigglypuff"],["卡比獸","卡比獸","Snorlax"],
+    ["耿鬼","耿鬼","Gengar"],["武藤遊戲","武藤遊戲","Yugi Mutou"],["小櫻","木之本櫻","Sakura Kinomoto"],
+    ["月野兔","月野兔","Sailor Moon (character)"],["小白","小白 (蠟筆小新)",null],["毛利蘭","毛利蘭","Ran Mori"],"毛利小五郎",
+    ["灰原哀","灰原哀","Ai Haibara"],["怪盜基德","怪盜基德","Kaito Kuroba"],"安室透",["約兒","約兒·佛傑","Yor Forger"],
+    ["洛伊德","洛伊德·佛傑","Loid Forger"],["小八","小八 (吉伊卡哇)","Hachiware"],["烏薩奇","烏薩奇","Usagi (Chiikawa)"],
+    ["哆啦美","哆啦美","Dorami"],["小夫","骨川小夫","Suneo Honekawa"],["赤木剛憲","赤木剛憲","Takenori Akagi"],
+    ["三井壽","三井壽","Hisashi Mitsui"],["宮城良田","宮城良田","Ryota Miyagi"],["春野櫻","春野櫻","Sakura Haruno"],
+    ["日向雛田","日向雛田","Hinata Hyuga"],["宇智波鼬","宇智波鼬","Itachi Uchiha"],["自來也","自來也 (火影忍者)","Jiraiya (Naruto)"],
+    ["綱手","綱手 (火影忍者)","Tsunade (Naruto)"],["紅髮傑克","傑克 (ONE PIECE)","Shanks (One Piece)"],
+    ["白鬍子","艾德華·紐蓋特","Edward Newgate"],["黑鬍子","馬歇爾·D·汀奇","Marshall D. Teach"],
+    ["特拉法爾加·羅","特拉法爾加·D·瓦特爾·羅","Trafalgar D. Water Law"],["女帝漢考克","波雅·漢考克","Boa Hancock"],
+    ["鷹眼密佛格","喬拉可爾·密佛格","Dracule Mihawk"],["凱多","凱多","Kaido (One Piece)"],["富岡義勇","富岡義勇","Giyu Tomioka"],
+    ["胡蝶忍","胡蝶忍","Shinobu Kocho"],["煉獄杏壽郎","煉獄杏壽郎","Kyojuro Rengoku"],["宇髓天元","宇髓天元","Tengen Uzui"],
+    ["時透無一郎","時透無一郎","Muichiro Tokito"],["甘露寺蜜璃","甘露寺蜜璃","Mitsuri Kanroji"],["鬼舞辻無慘","鬼舞辻無慘","Muzan Kibutsuji"],
+    ["猗窩座","猗窩座","Akaza (Demon Slayer)"],["伏黑惠","伏黑惠","Megumi Fushiguro"],["釘崎野薔薇","釘崎野薔薇","Nobara Kugisaki"],
+    ["七海建人","七海建人","Kento Nanami"],["夏油傑","夏油傑","Suguru Geto"],["兩面宿儺","兩面宿儺","Ryomen Sukuna"],
+    ["乙骨憂太","乙骨憂太","Yuta Okkotsu"],["芙莉蓮","芙莉蓮","Frieren"],["費倫","費倫 (葬送的芙莉蓮)","Fern (Frieren)"],
+    ["星野愛","星野愛","Ai Hoshino"],["星野露比","星野露比","Ruby Hoshino"],["淀治","淀治","Denji (Chainsaw Man)"],
+    ["帕瓦","帕瓦 (鏈鋸人)","Power (Chainsaw Man)"],["真紀真","真紀真","Makima"],["日向翔陽","日向翔陽","Shoyo Hinata"],
+    ["綠谷出久","綠谷出久","Izuku Midoriya"],["轟焦凍","轟焦凍","Shoto Todoroki"],["麗日御茶子","麗日御茶子","Ochaco Uraraka"],
+    ["歐爾麥特","歐爾麥特","All Might"],["可達鴨","可達鴨","Psyduck"],["喵喵","喵喵 (寶可夢)","Meowth"],["波克比","波克比","Togepi"],
+    ["夢幻","夢幻 (寶可夢)","Mew (Pokémon)"],["路卡利歐","路卡利歐","Lucario"],["噴火龍","噴火龍","Charizard"],["水箭龜","水箭龜","Blastoise"],
+    ["妙蛙花","妙蛙花","Venusaur"],["暴鯉龍","暴鯉龍","Gyarados"],["快龍","快龍","Dragonite"],["沙奈朵","沙奈朵","Gardevoir"],
+    ["酷企鵝","酷企鵝","Badtz-Maru"],["帕恰狗","帕恰狗","Pochacco"],["大眼蛙","大眼蛙","Keroppi"],["阿拉蕾","則卷阿拉蕾","Arale Norimaki"]
+  ],
+  westCartoon:[
+    "小熊維尼","米老鼠",["唐老鴨","唐老鴨","Donald Duck"],["史努比","史努比","Snoopy"],"海綿寶寶","派大星","章魚哥",["佩佩豬","佩佩豬","Peppa Pig"],
+    ["蜘蛛人","蜘蛛人","Spider-Man"],["鋼鐵人","鋼鐵人","Iron Man"],["史迪奇","史迪奇","Stitch (Lilo & Stitch)"],
+    ["胡迪","胡迪","Woody (Toy Story)"],"巴斯光年",["熊抱哥","熊抱哥","Lotso"],["雪寶","雪寶","Olaf (Frozen)"],
+    ["艾莎","艾莎 (冰雪奇緣)","Elsa (Frozen)"],["小小兵","小小兵","Minions (Despicable Me)"],["史瑞克","史瑞克","Shrek"],"閃電麥坤",
+    ["蝙蝠俠","蝙蝠俠","Batman"],["超人","超人","Superman"],["神力女超人","神力女超人","Wonder Woman"],"美國隊長",
+    ["雷神索爾","索爾 (漫威漫畫)","Thor (Marvel Comics)"],["浩克","浩克","Hulk"],["奇異博士","奇異博士","Doctor Strange"],
+    ["死侍","死侍","Deadpool"],["金鋼狼","金鋼狼","Wolverine (character)"],["小丑","小丑 (角色)","Joker (character)"],
+    ["白雪公主","白雪公主","Snow White"],["灰姑娘","仙杜瑞拉","Cinderella"],["小美人魚愛麗兒","愛麗兒","Ariel (The Little Mermaid)"],
+    ["茉莉公主","茉莉公主","Princess Jasmine"],["樂佩","樂佩","Rapunzel (Tangled)"],["莫娜","莫娜","Moana (character)"],
+    ["神燈精靈","精靈 (阿拉丁)","Genie (Aladdin)"],["阿拉丁","阿拉丁 (迪士尼)","Aladdin (Disney character)"],["澎澎","彭彭","Pumbaa"],
+    ["刀疤","刀疤 (獅子王)","Scar (The Lion King)"],["小飛象","小飛象","Dumbo (character)"],["彼得潘","彼得·潘","Peter Pan"],
+    ["虎克船長","虎克船長","Captain Hook"],["奇妙仙子","小叮噹","Tinker Bell"],
+    ["愛麗絲","愛麗絲 (愛麗絲夢遊仙境)","Alice (Alice's Adventures in Wonderland)"],["瘋帽客","瘋帽子","Mad Hatter"],
+    ["柴郡貓","柴郡貓","Cheshire Cat"],["庫伊拉","庫伊拉·德維爾","Cruella de Vil"],["尼莫","尼莫","Nemo (Finding Nemo)"],
+    ["多莉","多莉 (海底總動員)","Dory (Finding Nemo)"],["翠絲","翠絲","Jessie (Toy Story)"],["彈簧狗","彈簧狗","Slinky Dog"],
+    ["蛋頭先生","蛋頭先生","Mr. Potato Head"],["抱抱龍","抱抱龍","Rex (Toy Story)"],["叉奇","叉奇","Forky"],
+    ["大眼仔","麥克·華斯基","Mike Wazowski"],["花花","花花 (飛天小女警)","Blossom (The Powerpuff Girls)"],["湯姆貓","湯姆貓","Tom Cat"],
+    ["傑利鼠","傑利鼠","Jerry Mouse"],["兔巴哥","兔八哥","Bugs Bunny"],["崔弟","崔弟","Tweety"],["達菲鴨","達菲鴨","Daffy Duck"],
+    ["大力水手卜派","卜派","Popeye"],["加菲貓","加菲貓","Garfield"],["查理布朗","查理·布朗","Charlie Brown"],
+    ["阿奇","阿奇 (汪汪隊立大功)","Chase (PAW Patrol)"],["朵拉","朵拉 (愛探險的朵拉)","Dora (Dora the Explorer)"],
+    ["珊迪","珊迪·奇克斯","Sandy Cheeks"],["蟹老闆","蟹老闆","Mr. Krabs"],["荷馬·辛普森","荷馬·辛普森","Homer Simpson"],
+    ["霸子","霸子·辛普森","Bart Simpson"],["阿波","阿波 (功夫熊貓)","Po (Kung Fu Panda)"],["喜德","喜德","Sid (Ice Age)"],
+    ["鼠奎特","鼠奎特","Scrat"],["黑豹","黑豹 (漫威漫畫)","Black Panther (Marvel Comics)"],["緋紅女巫","緋紅女巫","Scarlet Witch"],
+    ["幻視","幻視","Vision (Marvel Comics)"],["鷹眼（漫威）","鷹眼 (漫威漫畫)","Hawkeye (Clint Barton)"],
+    ["黑寡婦","黑寡婦 (漫威漫畫)","Black Widow (Natasha Romanova)"],["冬日戰士","冬日戰士","Bucky Barnes"],["蟻人","蟻人","Ant-Man"],
+    ["星爵","星爵","Star-Lord"],["葛摩菈","葛摩菈","Gamora"],["火箭浣熊","火箭浣熊","Rocket Raccoon"],["格魯特","格魯特","Groot"],
+    ["薩諾斯","薩諾斯","Thanos"],["洛基","洛基 (漫威漫畫)","Loki (Marvel Comics)"],["驚奇隊長","驚奇隊長","Captain Marvel (Carol Danvers)"],
+    ["尚氣","尚氣","Shang-Chi"],["毒液","毒液","Venom (character)"],["閃電俠","閃電俠","Flash (Barry Allen)"],
+    ["綠光戰警","綠光戰警","Green Lantern"],["水行俠","水行俠","Aquaman"],["沙贊","沙贊","Shazam (DC Comics)"],
+    ["小丑女","哈莉·奎茵","Harley Quinn"],["貓女","貓女","Catwoman"],["謎語人","謎語人","Riddler"],["夜翼","夜翼","Dick Grayson"],
+    ["米妮","米妮老鼠","Minnie Mouse"],["高飛","高飛","Goofy"],["布魯托","布魯托 (迪士尼)","Pluto (Disney)"],["黛西鴨","黛絲鴨","Daisy Duck"],
+    ["跳跳虎","跳跳虎","Tigger"],["小豬皮傑","小豬 (小熊維尼)","Piglet (Winnie-the-Pooh)"],["驢子屹耳","屹耳","Eeyore"],
+    ["貓頭鷹","貓頭鷹 (小熊維尼)","Owl (Winnie the Pooh)"],["瑞比","瑞比","Rabbit (Winnie-the-Pooh)"]
+  ]
+};
+const CATS={twPolitics:"台灣政治",intlPolitics:"國際政治",twEnt:"台灣藝人",asiaEnt:"亞洲藝人",kStars:"韓星",westEnt:"歐美藝人",twSports:"台灣運動",intlSports:"國際運動",nbaStars:"NBA球星",twCreator:"台灣網紅",intlCreator:"國際名人",anime:"日本動漫",westCartoon:"歐美卡通",custom:"我的題目"};
+const CATCOLOR={twPolitics:"#2563eb",intlPolitics:"#0ea5e9",twEnt:"#db2777",asiaEnt:"#9333ea",kStars:"#c026d3",westEnt:"#e11d48",twSports:"#059669",intlSports:"#16a34a",nbaStars:"#ea580c",twCreator:"#7c3aed",intlCreator:"#4f46e5",anime:"#f59e0b",westCartoon:"#f97316",custom:"#eab308"};
+
+const $=id=>document.getElementById(id);
+const LS={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+};
+let pool=[],current=null,currentKey=null,wakeLock=null,started=false,pendingCustom=null;
+let loadGen=0,revealed=false,prefetched=null,prefetching=false;
+const badKeys=new Set();  /* 這次載不到照片的題目，只跳過本次，不永久排除 */
+let enabled=LS.get("enabledCats",Object.keys(CATS));
+/* 舊版 6 大類自動換成新版細分類，之前選的類型不會不見 */
+const OLD_CATS={politics:["twPolitics","intlPolitics"],entertainment:["twEnt","asiaEnt","westEnt"],
+  sports:["twSports","intlSports","nbaStars"],creator:["twCreator","intlCreator"],cartoon:["anime","westCartoon"],custom:["custom"]};
+if(Array.isArray(enabled)&&enabled.some(k=>k in OLD_CATS)){
+  enabled=[...new Set(enabled.flatMap(k=>OLD_CATS[k]||(k in CATS?[k]:[])))];
+  LS.set("enabledCats",enabled);
+}
+enabled=(Array.isArray(enabled)?enabled:[]).filter(k=>k in CATS);
+if(!enabled.length)enabled=Object.keys(CATS);
+/* 新增 NBA球星分類：原本有選國際運動的人自動幫他勾上一次（球員從國際運動移到這類，
+   不勾的話柯瑞、喬丹會不見）；之後勾不勾完全由玩家自己決定 */
+if(!LS.get("nbaCatAdded",false)){
+  if(enabled.includes("intlSports")&&!enabled.includes("nbaStars")){
+    enabled.push("nbaStars");LS.set("enabledCats",enabled);
+  }
+  LS.set("nbaCatAdded",true);
+}
+/* 新增韓星分類：原本有選亞洲藝人的人自動幫他勾上一次（韓星從亞洲藝人移到這類，
+   不勾的話 BTS、BLACKPINK 會不見）；之後勾不勾完全由玩家自己決定 */
+if(!LS.get("kCatAdded",false)){
+  if(enabled.includes("asiaEnt")&&!enabled.includes("kStars")){
+    enabled.push("kStars");LS.set("enabledCats",enabled);
+  }
+  LS.set("kCatAdded",true);
+}
+let custom=LS.get("customItems",[]);           /* {name,img(網址或dataURL),desc}，存在這支手機 */
+let seen=new Set(LS.get("seen_v7",[]));   /* 玩過的人：同一輪絕不重複，全部玩完才洗牌 */
+/* NBA 球員從國際運動搬到 NBA球星後，舊的已玩紀錄跟著搬，這一輪不會馬上又出到同一位 */
+(function(){
+  const moved=["柯瑞","詹姆斯","科比","喬丹","姚明","杜蘭特","哈登","威斯布魯克","字母哥","約基奇",
+    "唐西奇","塔圖姆","巴特勒","里拉德","恩比德","安東尼·戴維斯","雷納德","保羅·喬治","厄文",
+    "克雷·湯普森","卓雷蒙·格林","歐尼爾","鄧肯","諾威斯基","奈許"];
+  let changed=false;
+  for(const n of moved)
+    if(seen.has("intlSports:"+n)&&!seen.has("nbaStars:"+n)){seen.add("nbaStars:"+n);changed=true}
+  if(seen.has("twSports:林書豪")&&!seen.has("nbaStars:林書豪")){seen.add("nbaStars:林書豪");changed=true}
+  /* 韓星從亞洲藝人搬到韓星後，舊的已玩紀錄跟著搬，這一輪不會馬上又出到同一位 */
+  const movedK=["BTS","BLACKPINK","TWICE","IU","GD","宋慧喬","全智賢","金秀賢","李敏鎬","玄彬",
+    "孫藝真","孔劉","李棟旭","朴寶劍","車銀優","Jisoo","Jennie","Lisa","Rosé","張員瑛","安俞真",
+    "李孝利","Rain","朴敘俊","金高銀","韓韶禧","宋仲基","都敬秀","邊伯賢","安芝儇","邊荷律"];
+  for(const n of movedK)
+    if(seen.has("asiaEnt:"+n)&&!seen.has("kStars:"+n)){seen.add("kStars:"+n);changed=true}
+  if(changed)LS.set("seen_v7",Array.from(seen));
+})();
+let onlineItems=LS.get("onlineItems_v2",[]);   /* 網路抓到的熱門人物 {name,zh,cat} */
+if(!Array.isArray(onlineItems))onlineItems=[];
+let onlineAt=LS.get("onlineAt_v2",0);
+/* 一局時間 90／105／120 秒（30 秒太快，拿掉了），時間內猜越多越好，時間到結算 */
+const TIME_OPTIONS=[
+  {secs:90,label:"90秒",sub:"挑戰",cls:"hard"},
+  {secs:105,label:"105秒",sub:"標準",cls:"normal"},
+  {secs:120,label:"120秒",sub:"輕鬆",cls:"easy"}
+];
+let roundSecs=LS.get("roundSecs",null);
+if(!TIME_OPTIONS.some(o=>o.secs===roundSecs)){
+  const oldLevel=LS.get("level","easy");   /* 舊版難度換成對應時間：困難90／普通105／簡單120 */
+  roundSecs=oldLevel==="hard"?90:oldLevel==="normal"?105:120;
+  LS.set("roundSecs",roundSecs);
+}
+let timerInt=null,timerEnd=0,lastTickSec=null,pausedLeft=null;
+
+/* ---------- 紀錄保持：最高分／最多題／最佳連對／最快速，依一局時間分開記，存在這支手機 ---------- */
+let records=LS.get("records_v1",null);
+if(!records||typeof records!=="object"||!records.bySecs||!Array.isArray(records.history))
+  records={bySecs:{},history:[]};
+function emptyBest(){return{score:0,correct:0,streak:0,fastestMs:null,games:0}}
+function bestFor(secs){
+  const b=records.bySecs[String(secs)];
+  return b?Object.assign(emptyBest(),b):emptyBest();
+}
+function fmtFast(ms){return ms==null?"—":(ms/1000).toFixed(1)}
+function fmtDate(ts){
+  const d=new Date(ts);
+  return (d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+}
+/* 三項紀錄面板：最多題／最快速／最佳成績＋排行榜，主畫面、設定、結算共用同一份 */
+function recordsHTML(secs,highlightId){
+  const b=bestFor(secs);
+  const top=records.history.filter(h=>h.secs===secs)
+    .slice().sort((a,c)=>c.score-a.score||c.correct-a.correct).slice(0,5);
+  let html='<div class="recordGrid">'
+    +'<div class="recordStat rs-correct"><div class="rLabel">最多題</div><div class="rValue">'+b.correct+'<small> 題</small></div><div class="rSub">一局答對最多</div></div>'
+    +'<div class="recordStat rs-fast"><div class="rLabel">最快速</div><div class="rValue">'+fmtFast(b.fastestMs)+(b.fastestMs==null?"":'<small> 秒</small>')+'</div><div class="rSub">單題最快答對</div></div>'
+    +'<div class="recordStat rs-score"><div class="rLabel">最佳成績</div><div class="rValue">'+b.score+'<small> 分</small></div><div class="rSub">歷史最高分</div></div>'
+    +'</div>'
+    +'<div class="recordSub">最佳連對 '+b.streak+' 連對・已玩 '+b.games+' 局（'+secs+' 秒）</div>';
+  if(top.length){
+    html+='<div class="leader">'+top.map((h,i)=>
+      '<div class="leaderRow'+(h.id===highlightId?" me":"")+'"><span class="rank">'+(i+1)+'</span>'
+      +'<span class="lScore">'+h.score+' 分</span>'
+      +'<span class="lMeta">答對 '+h.correct+'/'+h.answered+' 題・最佳連對 '+h.streak
+      +(h.fastestMs==null?"":"・最快 "+fmtFast(h.fastestMs)+" 秒")+'</span>'
+      +'<span class="lDate">'+fmtDate(h.at)+'</span></div>').join("")+'</div>';
+  }else{
+    html+='<div class="recordEmpty">還沒有紀錄，玩完一局就會記在這裡，之後每一局都來挑戰它。</div>';
+  }
+  return html;
+}
+function renderRecords(highlightId){
+  const html=recordsHTML(roundSecs,highlightId);
+  if($("coverRecords"))$("coverRecords").innerHTML=html;
+  if($("recordTitle"))$("recordTitle").textContent="紀錄保持（"+roundSecs+" 秒）";
+  if($("settingsRecords"))$("settingsRecords").innerHTML=html;
+  if($("settingsRecordTitle"))$("settingsRecordTitle").textContent="紀錄保持（"+roundSecs+" 秒）";
+}
+function clearRecords(btn){
+  if(btn.dataset.confirm!=="1"){
+    btn.dataset.confirm="1";btn.textContent="確定要清除所有紀錄？再按一次";
+    sfx("error");return;
+  }
+  records={bySecs:{},history:[]};
+  LS.set("records_v1",records);
+  btn.dataset.confirm="";btn.textContent="清除所有紀錄";
+  sfx("del");renderRecords();updateHUD();
+}
+
+/* ---------- 本局狀態 ---------- */
+let roundActive=false,roundTimerStarted=false;
+let score=0,correctCount=0,answeredCount=0,streak=0,bestStreakRound=0,fastestRoundMs=null;
+let questionShownAt=0,revealElapsedMs=null;
+function updateHUD(){
+  if(!$("hudScore"))return;
+  const best=Math.max(bestFor(roundSecs).score,score);
+  $("hudScore").innerHTML="分數 <b>"+score+"</b>";
+  $("hudCorrect").innerHTML="答對 <b>"+correctCount+"</b> 題";
+  $("hudStreak").innerHTML="連對 <b>"+streak+"</b>";
+  $("hudBest").innerHTML="最高分 <b>"+best+"</b>"+(score>bestFor(roundSecs).score&&score>0?" ★":"");
+}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function norm(e){return typeof e==="string"?{name:e,zh:e,en:null}:{name:e[0],zh:e[1],en:e[2]}}
+
+/* ---------- 螢幕常亮 ---------- */
+async function requestWake(){
+  try{if("wakeLock" in navigator&&!wakeLock){
+    wakeLock=await navigator.wakeLock.request("screen");
+    wakeLock.addEventListener("release",()=>{wakeLock=null});
+  }}catch(e){}
+}
+function toggleWake(){
+  sfx("tap");
+  if($("wakeChk").checked){if(started)requestWake()}
+  else if(wakeLock){wakeLock.release();wakeLock=null}
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible"&&started&&$("wakeChk").checked)requestWake();
+});
+
+async function startGame(){
+  buildPool();
+  if(!pool.length){sfx("error");$("coverNote").textContent="至少選一個有題目的類型才能開始";return}
+  started=true;
+  roundActive=true;roundTimerStarted=false;pausedLeft=null;
+  score=0;correctCount=0;answeredCount=0;streak=0;bestStreakRound=0;fastestRoundMs=null;
+  revealElapsedMs=null;
+  stopTimer();
+  $("timer").textContent="剩 "+roundSecs+" 秒";
+  $("timer").style.display="block";
+  $("timebar").style.display="block";
+  $("timefill").style.width="100%";
+  $("judgeRow").style.display="none";
+  $("actionRow").style.display="flex";
+  updateHUD();
+  sfx("start");
+  setMusic("game");
+  $("result").style.display="none";
+  $("cover").style.display="none";
+  if($("wakeChk").checked)requestWake();
+  try{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+  nextQuestion();
+}
+
+/* ---------- 題庫：照片來自 Wikipedia ---------- */
+function bigThumb(url){
+  /* 維基只允許固定縮圖尺寸（330/500/960…），800px 會回 400 錯誤、照片全載不到。
+     用 500px：手機上夠清楚，檔案也不會太大。 */
+  return url.split("?")[0].replace(/\/\d+px-/,"/500px-");
+}
+function imgCandidates(){
+  const out=[];
+  for(const u of arguments)if(u&&!out.includes(u))out.push(u);
+  return out;
+}
+async function fetchT(url,ms){
+  const ctl=new AbortController();
+  const t=setTimeout(()=>ctl.abort(),ms||6000);
+  try{return await fetch(url,{signal:ctl.signal})}finally{clearTimeout(t)}
+}
+async function summary(lang,title){
+  if(!title)return null;
+  try{
+    const r=await fetchT("https://"+lang+".wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title.replace(/ /g,"_")));
+    if(!r.ok)return null;
+    const j=await r.json();
+    const thumb=j.thumbnail&&j.thumbnail.source;
+    const orig=j.originalimage&&j.originalimage.source;
+    const imgs=imgCandidates(thumb&&bigThumb(thumb),thumb&&thumb.split("?")[0],orig&&orig.split("?")[0]);
+    if(!imgs.length)return null;
+    return{img:imgs[0],imgs:imgs,desc:lang==="zh"?(j.description||""):""};
+  }catch(e){return null}
+}
+async function getInfo(entry){
+  const both=await Promise.all([summary("zh",entry.zh),summary("en",entry.en)]);
+  if(both[0])return{name:entry.name,desc:both[0].desc,img:both[0].img,imgs:both[0].imgs};
+  if(both[1])return{name:entry.name,desc:"",img:both[1].img,imgs:both[1].imgs};
+  return null;
+}
+/* 照片先在背景載好、確認能顯示才換上去；載不到或逾時就跳過這一題 */
+function preloadOne(src){
+  return new Promise(resolve=>{
+    const im=new Image();
+    const t=setTimeout(()=>{im.src="";resolve(false)},7000);
+    im.onload=()=>{clearTimeout(t);resolve(im.naturalWidth>0)};
+    im.onerror=()=>{clearTimeout(t);resolve(false)};
+    im.src=src;
+  });
+}
+async function preloadImage(cands){
+  for(const src of cands)if(await preloadOne(src))return src;
+  return null;
+}
+async function loadCandidate(c){
+  const data=c.custom?{name:c.custom.name,desc:c.custom.desc||"",img:c.custom.img}:await getInfo(c.entry);
+  if(!data)return null;
+  const ok=await preloadImage(data.imgs||[data.img]);
+  if(!ok)return null;
+  data.img=ok;
+  return{key:c.key,cat:c.cat,data:data};
+}
+/* 背景先備好下一題，按「下一題」幾乎立刻換人 */
+function prefetchNext(){
+  if(prefetching||prefetched||!started)return;
+  const fresh=pool.filter(x=>!seen.has(x.key)&&!badKeys.has(x.key)&&x.key!==currentKey);
+  if(!fresh.length)return;
+  const c=fresh[Math.floor(Math.random()*fresh.length)];
+  prefetching=true;
+  loadCandidate(c).then(r=>{
+    prefetching=false;
+    if(r&&r.key!==currentKey&&!seen.has(r.key))prefetched=r;
+  }).catch(()=>{prefetching=false});
+}
+/* 中文名字也能找：先搜中文維基，再搜英文維基 */
+async function searchWiki(q){
+  for(const lang of ["zh","en"]){
+    try{
+      const r=await fetchT("https://"+lang+".wikipedia.org/w/api.php?action=query&generator=search&gsrsearch="+
+        encodeURIComponent(q)+"&gsrlimit=1&prop=pageimages|description&piprop=original|thumbnail&pithumbsize=500&format=json&origin=*",8000);
+      const j=await r.json();
+      const p=j.query&&Object.values(j.query.pages)[0];
+      if(!p)continue;
+      let img=(p.thumbnail&&bigThumb(p.thumbnail.source))||(p.original&&p.original.source.split("?")[0]);
+      let desc=p.description||"";
+      if(!img){const s=await summary(lang,p.title);if(s){img=s.img;desc=desc||s.desc}}
+      if(img)return{name:p.title,desc:lang==="zh"?desc:"",img};
+    }catch(e){}
+  }
+  return null;
+}
+
+/* ---------- 網路更新題庫：抓中文維基熱門榜，只留有照片的人物角色 ---------- */
+const ONLINE_RULES=[
+  [d=>"anime",/虛擬角色|動畫角色|漫畫角色|卡通角色|吉祥物|虛構角色/],
+  /* 網路抓到的籃球員：台灣的歸台灣運動、中國的歸國際運動，其餘多半是 NBA 球星 */
+  [d=>/台灣|中華民國/.test(d)?"twSports":(/中國/.test(d)?"intlSports":"nbaStars"),/籃球/],
+  [d=>/台灣|中華民國/.test(d)?"twSports":"intlSports",/運動員|球員|選手|羽球|棒球|網球|桌球|舉重|拳擊|游泳|體操|足球|高爾夫|射箭|柔道|跆拳道|田徑|滑冰|賽車/],
+  [d=>/台灣/.test(d)?"twCreator":"intlCreator",/YouTuber|網紅|直播主|實況主|企業家|執行長|創辦人/],
+  [d=>/台灣|中華民國/.test(d)?"twPolitics":"intlPolitics",/政治人物|政治家|總統|市長|縣長|立法委員|部長|議員|首相|總理|國王|女王|元首/],
+  [d=>/台灣/.test(d)?"twEnt":(/韓國|南韓/.test(d)?"kStars":(/美國|英國|法國|德國|加拿大|澳洲/.test(d)?"westEnt":"asiaEnt")),/歌手|演員|主持人|藝人|偶像|模特兒|導演|音樂人|饒舌|團體|組合/]
+];
+async function fetchOnline(){
+  const titles=[],seenT=new Set();
+  for(let d=2;d<=4;d++){
+    const dt=new Date(Date.now()-d*86400000);
+    const y=dt.getUTCFullYear(),m=String(dt.getUTCMonth()+1).padStart(2,"0"),da=String(dt.getUTCDate()).padStart(2,"0");
+    try{
+      const r=await fetchT("https://wikimedia.org/api/rest_v1/metrics/pageviews/top/zh.wikipedia/all-access/"+y+"/"+m+"/"+da,8000);
+      if(!r.ok)continue;
+      const j=await r.json();
+      for(const a of j.items[0].articles.slice(0,200)){
+        const t=a.article.replace(/_/g," ");
+        if(t.length>14||/[:：]|首頁|列表|事件|比賽|錦標|電視劇|電影|專輯|歌曲|^\d/.test(t))continue;
+        if(!seenT.has(t)){seenT.add(t);titles.push(t)}
+      }
+    }catch(e){}
+  }
+  if(!titles.length)return null;
+  /* 跟內建名單和自訂題目去重，同一個人絕不出現兩次 */
+  const have=new Set();
+  for(const cat in BUILTIN)for(const e of BUILTIN[cat]){const n=norm(e);have.add(n.name);have.add(n.zh)}
+  for(const c of custom)have.add(c.name);
+  const out=[];
+  for(let i=0;i<titles.length&&out.length<60;i+=50){
+    const batch=titles.slice(i,i+50).filter(t=>!have.has(t)&&!have.has(t.replace(/\s*\(.*\)$/,"")));
+    if(!batch.length)continue;
+    try{
+      const r=await fetchT("https://zh.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages|description&piprop=thumbnail&pithumbsize=500&titles="+encodeURIComponent(batch.join("|"))+"&origin=*",10000);
+      const j=await r.json();
+      const pages=j.query?Object.values(j.query.pages):[];
+      for(const pg of pages){
+        if(out.length>=60)break;
+        if(!pg.thumbnail||!pg.description)continue;   /* 沒照片或看不出是誰就不要 */
+        if(/AV|成人|色情/.test(pg.description))continue;
+        const rule=ONLINE_RULES.find(rl=>rl[1].test(pg.description));
+        if(!rule)continue;                            /* 非人物（事件、作品、比賽）過濾掉 */
+        const onlineCat=rule[0](pg.description);
+        const name=pg.title.replace(/\s*\(.*\)$/,"");
+        if(have.has(name)||have.has(pg.title))continue;
+        have.add(name);have.add(pg.title);
+        out.push({name:name,zh:pg.title,cat:onlineCat});
+      }
+    }catch(e){}
+  }
+  return out;
+}
+async function refreshPool(manual){
+  if(manual){sfx("shuffle");badKeys.clear();$("note").textContent="上網更新題庫中…"}
+  const fresh=await fetchOnline().catch(()=>null);
+  if(fresh&&fresh.length){
+    onlineItems=fresh;onlineAt=Date.now();
+    LS.set("onlineItems_v2",onlineItems);LS.set("onlineAt_v2",onlineAt);
+  }
+  buildPool();renderCover();
+  if(manual)$("note").textContent=fresh&&fresh.length
+    ?"更新好了：網路熱門新增 "+onlineItems.length+" 位，目前選的類型共 "+pool.length+" 題"
+    :"網路暫時抓不到，先用內建題庫：目前選的類型共 "+pool.length+" 題";
+}
+function buildPool(){
+  prefetched=null;
+  pool=[];
+  const used=new Set();   /* 跨分類去重：同一個人只會進題庫一次 */
+  const add=(cat,entry,customItem)=>{
+    const name=customItem?customItem.name:entry.name;
+    const zh=customItem?null:entry.zh;
+    if(used.has(name)||(zh&&used.has(zh)))return;
+    used.add(name);if(zh)used.add(zh);
+    pool.push(customItem?{key:"custom:"+name,cat:"custom",custom:customItem}
+                        :{key:cat+":"+name,cat:cat,entry:entry});
+  };
+  /* NBA球星先進題庫：林書豪同時在台灣運動和 NBA球星，混選時只出一題、標 NBA球星 */
+  const catOrder=Object.keys(BUILTIN).sort((a,b)=>(a==="nbaStars"?-1:b==="nbaStars"?1:0));
+  for(const cat of catOrder)if(enabled.includes(cat))
+    for(const e of BUILTIN[cat])add(cat,norm(e));
+  for(const o of onlineItems)if(enabled.includes(o.cat))
+    add(o.cat,{name:o.name,zh:o.zh,en:null});
+  if(enabled.includes("custom"))
+    for(const c of custom)add("custom",null,c);
+}
+
+async function nextQuestion(manual){
+  if(!started||!roundActive)return;
+  if(manual){
+    sfx("next");
+    if(current&&!revealed){answeredCount++;streak=0;updateHUD()}   /* 跳過算沒猜到，連對中斷 */
+  }
+  const gen=++loadGen;              /* 連按下一題：舊的載入直接作廢，不會卡住 */
+  revealed=false;
+  $("answer").classList.remove("show");
+
+  /* 已預載好的下一題直接上 */
+  if(prefetched&&prefetched.key!==currentKey&&!seen.has(prefetched.key)){
+    const r=prefetched;prefetched=null;
+    showQuestion(r,manual);
+    return;
+  }
+  prefetched=null;
+
+  let fresh=pool.filter(x=>!seen.has(x.key)&&!badKeys.has(x.key)&&x.key!==currentKey);
+  if(fresh.length===0){
+    const unseen=pool.filter(x=>!seen.has(x.key)&&x.key!==currentKey);
+    if(unseen.length){badKeys.clear();fresh=unseen}   /* 還沒玩完，只是照片暫時載不到，不重置 */
+    else if(pool.length>1){                            /* 全部玩完才重新洗牌，且不馬上重複上一題 */
+      seen=new Set(currentKey?[currentKey]:[]);badKeys.clear();
+      LS.set("seen_v7",Array.from(seen));
+      fresh=pool.filter(x=>x.key!==currentKey);
+    }else if(pool.length===1)fresh=pool.slice();
+  }
+  if(fresh.length===0){
+    current=null;currentKey=null;
+    $("msg").style.display="flex";
+    $("msg").innerHTML="<div>還沒有題目</div><div style='font-size:18px'>按右上角齒輪，勾選分類或自己加題目</div>";
+    return;
+  }
+  shuffle(fresh);
+  $("msg").style.display="flex";
+  $("msg").innerHTML='<div class="spinner"></div><div>換下一題…</div>';
+  for(let i=0;i<fresh.length;i+=6){
+    if(gen!==loadGen)return;        /* 使用者又按了下一題，這輪作廢 */
+    const batch=fresh.slice(i,i+6);
+    const results=await Promise.all(batch.map(c=>loadCandidate(c).catch(()=>null)));
+    if(gen!==loadGen)return;
+    let picked=null;
+    results.forEach((r,j)=>{if(r&&!picked)picked=r;else if(!r)badKeys.add(batch[j].key)});
+    if(picked){showQuestion(picked,manual);return}
+  }
+  if(gen!==loadGen)return;
+  badKeys.clear();  /* 可能是網路暫時斷線，清掉紀錄讓下一題能重試 */
+  $("msg").innerHTML="<div>照片載入不到</div><div style='font-size:18px'>檢查網路後按「下一題」再試一次</div>";
+  sfx("error");
+}
+function showQuestion(r,manual){
+  if(!roundActive)return;           /* 載入途中時間到結算了，不要把題目塞回來 */
+  current=r.data;currentKey=r.key;
+  questionShownAt=Date.now();revealElapsedMs=null;
+  $("judgeRow").style.display="none";
+  $("actionRow").style.display="flex";
+  seen.add(r.key);LS.set("seen_v7",Array.from(seen));
+  const img=$("photo");
+  img.onerror=()=>{if(currentKey===r.key)nextQuestion()};  /* 顯示後才壞掉也自動換題 */
+  img.src=r.data.img;
+  img.classList.remove("enter");void img.offsetWidth;img.classList.add("enter");
+  const tag=$("tag");
+  const remain=pool.filter(x=>!seen.has(x.key)).length;
+  tag.textContent=(CATS[r.cat]||"");tag.title="剩 "+remain+" 題";
+  tag.dataset.cat=r.cat;
+  $("msg").style.display="none";
+  if(manual)sfx("pop");
+  if(!roundTimerStarted)startRoundTimer();   /* 第一題出現才開始倒數，載入不吃時間 */
+  setTimeout(prefetchNext,400);
+}
+
+function reveal(){
+  if(!current||!roundActive){sfx("error");return}
+  if(revealed)return;
+  revealed=true;
+  revealElapsedMs=Date.now()-questionShownAt;   /* 猜出來的速度，計分和最快速都看這個 */
+  sfx("reveal");
+  $("answerName").textContent=current.name;
+  $("answerDesc").textContent=current.desc||"";
+  $("answerDesc").style.display=current.desc?"block":"none";
+  const a=$("answer");
+  a.classList.remove("show");void a.offsetWidth;a.classList.add("show");
+  $("actionRow").style.display="none";
+  $("judgeRow").style.display="flex";
+}
+
+/* 揭曉後判定：答對 100 分，越快加越多（最多 +60），連對再加（每連對 +10，最多 +50） */
+function judge(ok){
+  if(!revealed||!roundActive)return;
+  answeredCount++;
+  if(ok){
+    correctCount++;streak++;
+    if(streak>bestStreakRound)bestStreakRound=streak;
+    if(revealElapsedMs!=null&&(fastestRoundMs==null||revealElapsedMs<fastestRoundMs))
+      fastestRoundMs=revealElapsedMs;
+    const speedBonus=Math.max(0,60-Math.floor((revealElapsedMs||0)/1000)*3);
+    const streakBonus=Math.min(50,(streak-1)*10);
+    const gain=100+speedBonus+streakBonus;
+    score+=gain;
+    sfx("correct");
+    const pop=$("gainPop");
+    pop.textContent="+"+gain+(streak>=2?"・"+streak+" 連對":"");
+    pop.classList.remove("show");void pop.offsetWidth;pop.classList.add("show");
+  }else{
+    streak=0;
+    sfx("wrong");
+  }
+  updateHUD();
+  if(timerEnd&&Date.now()>=timerEnd){endRound("timeup");return}
+  nextQuestion();
+}
+
+/* 結算：跟舊紀錄比，破了哪幾項就標出來，紀錄和排行榜一起更新保存 */
+function endRound(reason){
+  if(!roundActive)return;
+  roundActive=false;
+  stopTimer();
+  loadGen++;                        /* 還在載入的題目作廢 */
+  setMusic("menu");
+  const prev=bestFor(roundSecs);
+  const firstGame=prev.games===0;
+  const broken=[];
+  let entryId=null;
+  if(answeredCount>0){
+    if(score>prev.score)broken.push("最佳成績 "+score+" 分");
+    if(correctCount>prev.correct)broken.push("最多題 "+correctCount+" 題");
+    if(bestStreakRound>prev.streak)broken.push("最佳連對 "+bestStreakRound+" 連對");
+    if(fastestRoundMs!=null&&(prev.fastestMs==null||fastestRoundMs<prev.fastestMs))
+      broken.push("最快速 "+fmtFast(fastestRoundMs)+" 秒");
+    const best={
+      score:Math.max(prev.score,score),
+      correct:Math.max(prev.correct,correctCount),
+      streak:Math.max(prev.streak,bestStreakRound),
+      fastestMs:prev.fastestMs==null?fastestRoundMs
+        :(fastestRoundMs==null?prev.fastestMs:Math.min(prev.fastestMs,fastestRoundMs)),
+      games:prev.games+1
+    };
+    records.bySecs[String(roundSecs)]=best;
+    entryId=Date.now();
+    records.history.unshift({id:entryId,at:entryId,secs:roundSecs,score:score,
+      correct:correctCount,answered:answeredCount,streak:bestStreakRound,fastestMs:fastestRoundMs});
+    records.history=records.history.slice(0,60);
+    LS.set("records_v1",records);
+  }
+  if(broken.length)sfx("record");else if(reason!=="timeup")sfx("done");
+  const banner=answeredCount===0
+    ?'<div id="brokenBanner" class="calm">這局還沒答題，不列入紀錄</div>'
+    :broken.length
+      ?'<div id="brokenBanner">★ '+(firstGame?"新紀錄誕生":"破紀錄了")+'！<br>'+broken.join("・")+'</div>'
+      :'<div id="brokenBanner" class="calm">這次沒破紀錄，最高分 '+prev.score+' 分，還差 '+(prev.score-score+1)+' 分，再來一局！</div>';
+  $("resultWrap").innerHTML=
+    '<div id="resultTitle">'+(reason==="timeup"?"時間到！":"本局結算")+'</div>'
+    +'<div id="resultScore">本局成績<b>'+score+' 分</b></div>'
+    +banner
+    +'<div class="roundGrid">'
+    +'<div class="roundStat"><div class="rLabel">答對題數</div><div class="rValue">'+correctCount+'<small> / '+answeredCount+' 題</small></div></div>'
+    +'<div class="roundStat"><div class="rLabel">最佳連對</div><div class="rValue">'+bestStreakRound+'<small> 連對</small></div></div>'
+    +'<div class="roundStat"><div class="rLabel">最快答對</div><div class="rValue">'+fmtFast(fastestRoundMs)+(fastestRoundMs==null?"":'<small> 秒</small>')+'</div></div>'
+    +'<div class="roundStat"><div class="rLabel">一局時間</div><div class="rValue">'+roundSecs+'<small> 秒</small></div></div>'
+    +'</div>'
+    +'<h2>紀錄保持（'+roundSecs+' 秒）</h2>'
+    +'<div class="recordPanel">'+recordsHTML(roundSecs,entryId)+'</div>'
+    +'<button id="start" onclick="startGame()"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>再玩一局</button>'
+    +'<div class="coverBtns"><button id="coverSettings" onclick="backToCover()">回主畫面換類型／時間</button></div>';
+  $("result").style.display="block";
+  $("result").scrollTop=0;
+  renderCover();
+}
+function backToCover(){
+  sfx("tap");
+  roundActive=false;
+  stopTimer();
+  setMusic("menu");
+  $("result").style.display="none";
+  $("cover").style.display="flex";
+  coverStep=1;
+  renderCover();
+}
+
+
+/* ---------- 開場選擇：類型 + 難度 ---------- */
+function catCount(k){return k==="custom"?custom.length:BUILTIN[k].length+onlineItems.filter(o=>o.cat===k).length}
+/* 已選類型的實際題數：跨分類同一個人（例如林書豪）只算一題，跟真正出題的題庫一致 */
+function uniqueTotal(){
+  const used=new Set();let n=0;
+  const add=(name,zh)=>{if(used.has(name)||(zh&&used.has(zh)))return;used.add(name);if(zh)used.add(zh);n++};
+  for(const cat in BUILTIN)if(enabled.includes(cat))
+    for(const e of BUILTIN[cat]){const x=norm(e);add(x.name,x.zh)}
+  for(const o of onlineItems)if(enabled.includes(o.cat))add(o.name,o.zh);
+  if(enabled.includes("custom"))for(const c of custom)add(c.name,null);
+  return n;
+}
+function diffHTML(){
+  return TIME_OPTIONS.map(o=>
+    '<button class="diffBtn diff-'+o.cls+(roundSecs===o.secs?" on":"")+'" aria-pressed="'+(roundSecs===o.secs)+
+    '" onclick="setRoundSecs('+o.secs+')">'+o.label+'<small>'+o.sub+'</small></button>').join("");
+}
+/* 分頁流程：1選題目 → 2選秒數 → 3設定/紀錄 → 4開始，每頁只顯示該步 */
+let coverStep=1;
+const STEP_IDS=["stepCats","stepTime","stepRecords","stepStart"];
+function syncWizard(){
+  STEP_IDS.forEach((id,i)=>{
+    const el=$(id);if(el){el.classList.toggle("active",i+1===coverStep);if(i+1===coverStep)el.scrollTop=0}
+    const p=$("prog"+(i+1));
+    if(p){p.classList.toggle("current",i+1===coverStep);p.classList.toggle("done",i+1<coverStep);
+      p.setAttribute("aria-current",i+1===coverStep?"step":"false")}
+  });
+  $("prevBtn").disabled=coverStep===1;
+  $("nextBtn").style.display=coverStep===4?"none":"flex";
+  $("nextBtn").disabled=coverStep===1&&uniqueTotal()===0;
+  $("nextBtn").textContent=["","下一頁：選秒數 →","下一頁：設定・紀錄 →","下一頁：準備開始 →",""][coverStep];
+  $("start").style.display=coverStep===4?"flex":"none";
+}
+function goStep(n){
+  n=Math.max(1,Math.min(4,n));
+  if(n>1&&uniqueTotal()===0){sfx("error");coverStep=1;syncWizard();return}
+  if(n!==coverStep)sfx("tap");
+  coverStep=n;
+  syncWizard();
+}
+function renderCover(){
+  $("coverCats").innerHTML=Object.keys(CATS).map(k=>{
+    const on=enabled.includes(k);
+    return '<button class="catBtn'+(on?" on":"")+'" style="--c:'+CATCOLOR[k]+'" aria-pressed="'+on+'" onclick="toggleCat(\''+k+'\')">'+
+      '<span class="dot" style="background:'+CATCOLOR[k]+'"></span>'+
+      '<span>'+CATS[k]+'<small>'+catCount(k)+' 題</small></span>'+
+      '<span class="check">'+(on?"✓":"")+'</span></button>';
+  }).join("");
+  $("coverDiff").innerHTML=diffHTML();
+  const total=uniqueTotal();
+  $("start").disabled=total===0;
+  $("catSub").textContent=total===0?"至少選一個":"已選 "+enabled.length+" 類・"+total+" 題";
+  $("timeSummary").textContent=total===0
+    ?"還沒選題目，先回上一頁選分類"
+    :"已選 "+enabled.length+" 個類型，共 "+total+" 題，選一局要玩幾秒：";
+  $("coverNote").textContent=total===0
+    ?"至少選一個有題目的類型才能開始"
+    :"已選 "+enabled.length+" 個類型，共 "+total+" 題"+(onlineItems.length?"（含網路更新 "+onlineItems.length+" 位）":"")+"・一局 "+roundSecs+" 秒";
+  $("startCats").textContent=enabled.length
+    ?"題目："+enabled.map(k=>CATS[k]).join("、")+"・一局 "+roundSecs+" 秒"
+    :"題目：還沒選分類";
+  renderRecords();
+  syncWizard();
+}
+function toggleCat(k){
+  sfx(enabled.includes(k)?"deselect":"select");
+  enabled=enabled.includes(k)?enabled.filter(x=>x!==k):enabled.concat(k);
+  LS.set("enabledCats",enabled);
+  renderCover();
+}
+function setRoundSecs(secs){
+  if(secs!==roundSecs)sfx("diff");
+  roundSecs=secs;LS.set("roundSecs",secs);
+  renderCover();renderDiff();updateHUD();
+}
+function renderDiff(){
+  const el=$("settingsDiff");if(el)el.innerHTML=diffHTML();
+  const n=$("lvnote");
+  if(n)n.textContent="一局 "+roundSecs+" 秒，時間內猜越多越好。答對 100 分，答得越快、連對越多，加分越多；紀錄依時間分開保持。";
+  renderRecords();
+}
+
+/* ---------- 倒數計時：一整局 90／105／120 秒，換題不停，時間到結算 ---------- */
+function stopTimer(){
+  urgent=false;lastTickSec=null;
+  if(timerInt){clearInterval(timerInt);timerInt=null}
+  $("timer").style.display="none";
+  $("timebar").style.display="none";
+}
+function pauseTimer(){            /* 開設定先暫停，回來接著倒數 */
+  if(timerInt){
+    pausedLeft=Math.max(0,timerEnd-Date.now());
+    clearInterval(timerInt);timerInt=null;
+    urgent=false;lastTickSec=null;
+  }
+}
+function resumeTimer(){
+  if(pausedLeft!=null&&roundActive){
+    timerEnd=Date.now()+pausedLeft;
+    pausedLeft=null;
+    runTimer();
+  }
+}
+function startRoundTimer(){
+  roundTimerStarted=true;
+  timerEnd=Date.now()+roundSecs*1000;
+  runTimer();
+}
+function runTimer(){
+  if(timerInt)clearInterval(timerInt);
+  $("timer").style.display="block";
+  $("timebar").style.display="block";
+  const tick=()=>{
+    const left=Math.max(0,timerEnd-Date.now());
+    const sLeft=Math.ceil(left/1000);
+    $("timer").textContent="剩 "+sLeft+" 秒";
+    $("timer").classList.toggle("urgent",sLeft<=10);
+    urgent=sLeft<=10&&left>0;      /* 音樂加速，氣氛緊張起來 */
+    if(urgent&&sLeft!==lastTickSec){lastTickSec=sLeft;sfx("tick")}
+    $("timefill").style.width=(left/(roundSecs*1000)*100)+"%";
+    if(left<=0){sfx("timeup");endRound("timeup")}
+  };
+  tick();
+  timerInt=setInterval(tick,200);
+}
+
+/* ---------- 設定頁 ---------- */
+function openSettings(){
+  sfx("open");
+  setMusic("menu");
+  pauseTimer();
+  renderDiff();
+  $("cats").innerHTML=Object.keys(CATS).map(k=>
+    '<label class="chk"><input type="checkbox" aria-label="'+CATS[k]+'" id="c_'+k+'" '+(enabled.includes(k)?"checked":"")+
+    ' onchange="saveCats()"><span class="dot" style="background:'+CATCOLOR[k]+'"></span>'+CATS[k]+
+    '<span style="margin-left:auto;font-size:16px;opacity:.75">'+catCount(k)+' 題</span></label>').join("");
+  renderCustom();
+  $("settings").style.display="block";
+}
+function closeSettings(){
+  sfx("done");
+  $("settings").style.display="none";
+  buildPool();
+  if(!started){startGame();return}
+  if(!roundActive){$("cover").style.display="flex";renderCover();return}
+  setMusic("game");
+  resumeTimer();                             /* 回到同一題，時間接著倒數 */
+  if(!current)nextQuestion();
+}
+function saveCats(){
+  sfx("tap");
+  enabled=Object.keys(CATS).filter(k=>$("c_"+k).checked);
+  LS.set("enabledCats",enabled);
+  renderCover();
+}
+function resetSeen(){sfx("shuffle");seen=new Set();badKeys.clear();prefetched=null;LS.set("seen_v7",[]);$("note").textContent="已重新洗牌，之前出過的題目會再出現。"}
+
+/* ---------- 自己加題目（存在這支手機） ---------- */
+async function addByName(){
+  const q=$("newName").value.trim();
+  if(!q){sfx("error");$("note").textContent="請先輸入名字。";return}
+  sfx("search");
+  $("note").textContent="搜尋照片中…";
+  const d=await searchWiki(q);
+  if(!d){sfx("error");$("note").textContent="找不到照片，換個名字試試，或用「選照片」自己挑。";return}
+  sfx("found");
+  pendingCustom={name:q,desc:d.desc,img:d.img};
+  $("preview").src=d.img;
+  $("previewBox").style.display="flex";
+  $("note").textContent="找到「"+d.name+"」"+(d.desc?"（"+d.desc+"）":"")+"，確認照片沒錯就按「存起來」。";
+}
+function pickFile(inp){
+  const f=inp.files[0];if(!f)return;
+  const name=$("newName").value.trim();
+  if(!name){sfx("error");$("note").textContent="請先輸入名字，再選照片。";inp.value="";return}
+  sfx("tap");
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const im=new Image();
+    im.onload=()=>{
+      const s=Math.min(1,900/Math.max(im.width,im.height));
+      const cv=document.createElement("canvas");
+      cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
+      cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+      const url=cv.toDataURL("image/jpeg",0.82);
+      pendingCustom={name:name,desc:"",img:url};
+      $("preview").src=url;
+      $("previewBox").style.display="flex";
+      sfx("found");
+      $("note").textContent="照片選好了，按「存起來」加入我的題目。";
+    };
+    im.src=rd.result;
+  };
+  rd.readAsDataURL(f);inp.value="";
+}
+function saveCustom(){
+  if(!pendingCustom)return;
+  const next=custom.filter(c=>c.name!==pendingCustom.name);
+  next.push(pendingCustom);
+  if(!LS.set("customItems",next)){
+    sfx("error");
+    $("note").textContent="這支手機存不下了，請先刪掉一些舊的自訂題目。";
+    return;
+  }
+  custom=next;
+  if(!enabled.includes("custom")){enabled.push("custom");LS.set("enabledCats",enabled)}
+  pendingCustom=null;
+  $("previewBox").style.display="none";
+  $("newName").value="";
+  sfx("save");
+  $("note").textContent="存好了，會出現在「我的題目」分類裡。";
+  renderCustom();renderCover();
+}
+function renderCustom(){
+  $("customList").innerHTML=custom.length?custom.map((c,i)=>
+    '<div class="item"><img src="'+esc(c.img)+'" alt=""><span>'+esc(c.name)+'</span>'+
+    '<button class="btn red" onclick="delCustom('+i+')">刪除</button></div>').join("")
+    :'<div class="empty">還沒有自己的題目，在上面輸入名字或選照片加入。</div>';
+}
+function delCustom(i){
+  sfx("del");
+  custom.splice(i,1);
+  LS.set("customItems",custom);
+  renderCustom();renderCover();
+}
+
+/* ---------- 音樂與音效：全部用 Web Audio 即時合成，沒有外部音檔 ----------
+   選介面：輕鬆的琶音循環；遊戲中：輕快刺激的節奏循環；倒數最後10秒自動加速 */
+let soundOn=LS.get("soundOn",true)!==false;
+let AC=null,masterGain=null,musicGain=null,sfxGain=null,noiseBuf=null;
+let musicMode="menu",urgent=false,mStep=0,nextNoteT=0,schedInt=null;
+let audioUnlocked=false,silentEl=null;
+
+/* iPhone 靜音開關會把 Web Audio 合成音靜音；先用一個看不見的 <audio>
+   循環播放無聲片段，把聲音切到「播放」模式，音樂音效在靜音模式下也聽得到 */
+function makeSilentEl(){
+  if(silentEl)return silentEl;
+  try{
+    const rate=8000,n=rate/4,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+    const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+    ws(0,"RIFF");v.setUint32(4,36+n*2,true);ws(8,"WAVEfmt ");
+    v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+    v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);
+    v.setUint16(32,2,true);v.setUint16(34,16,true);
+    ws(36,"data");v.setUint32(40,n*2,true);   /* 樣本全是 0，完全無聲 */
+    silentEl=document.createElement("audio");
+    silentEl.src=URL.createObjectURL(new Blob([buf],{type:"audio/wav"}));
+    silentEl.loop=true;silentEl.volume=1;
+    silentEl.setAttribute("playsinline","");
+    silentEl.style.display="none";
+    document.body.appendChild(silentEl);
+  }catch(e){}
+  return silentEl;
+}
+function playSilent(){
+  const el=makeSilentEl();
+  if(el&&el.paused){const p=el.play();if(p&&p.catch)p.catch(()=>{})}
+}
+function updateSoundHint(){
+  const h=$("soundHint");if(!h)return;
+  if(!soundOn){h.textContent="音樂音效目前是關的，按下面綠色按鈕打開";h.classList.remove("playing")}
+  else if(audioUnlocked&&AC&&AC.state==="running"){
+    h.textContent=musicMode==="game"?"音樂播放中，玩得開心！":"音樂播放中，選好就按開始玩";
+    h.classList.add("playing");
+  }else{h.textContent="點一下任意按鈕，音樂和音效就會開始播放";h.classList.remove("playing")}
+}
+function initAudio(){
+  try{
+    if(!AC){
+      AC=new (window.AudioContext||window.webkitAudioContext)();
+      const comp=AC.createDynamicsCompressor();
+      comp.threshold.value=-14;comp.knee.value=24;comp.ratio.value=6;
+      comp.attack.value=0.004;comp.release.value=0.18;
+      comp.connect(AC.destination);
+      masterGain=AC.createGain();masterGain.gain.value=soundOn?1:0;masterGain.connect(comp);
+      musicGain=AC.createGain();musicGain.gain.value=0.9;musicGain.connect(masterGain);
+      sfxGain=AC.createGain();sfxGain.gain.value=1;sfxGain.connect(masterGain);
+      noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);
+      const d=noiseBuf.getChannelData(0);
+      for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+      AC.onstatechange=()=>{if(AC.state==="running")ensureSched();updateSoundHint()};
+    }
+    /* iOS 有 suspended 和 interrupted 兩種停住狀態，都要 resume */
+    if(AC.state!=="running"){const p=AC.resume();if(p&&p.catch)p.catch(()=>{})}
+    playSilent();
+    ensureSched();
+    return true;
+  }catch(e){return false}
+}
+/* 第一次點按：同步建立並 resume AudioContext，立刻播一聲確認音，
+   之後背景音樂才接著響。pointerdown / touchend / click 都掛，
+   因為 iOS Safari 只認 touchend 和 click 這類手勢 */
+function unlockAudio(e){
+  const onSoundBtn=e&&e.target&&e.target.closest&&e.target.closest("#soundBtn,#coverSound");
+  if(onSoundBtn&&soundOn)return;          /* 正要按關閉，不用先出聲 */
+  if(!initAudio())return;
+  if(soundOn&&!audioUnlocked){
+    audioUnlocked=true;
+    const t=AC.currentTime+0.03;
+    tone(79,t,0.16,"triangle",0.3,sfxGain);
+    tone(84,t+0.1,0.26,"triangle",0.3,sfxGain);
+    tone(88,t+0.2,0.34,"sine",0.26,sfxGain);
+  }
+  updateSoundHint();
+}
+["pointerdown","touchend","click"].forEach(ev=>
+  document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
+document.addEventListener("keydown",function(){unlockAudio(null)});
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible"&&AC){
+    if(AC.state!=="running"){const p=AC.resume();if(p&&p.catch)p.catch(()=>{})}
+    playSilent();ensureSched();updateSoundHint();
+  }
+});
+
+function mf(m){return 440*Math.pow(2,(m-69)/12)}
+function tone(midi,t,dur,type,vol,dest,slideMidi,cutoff){
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.type=type||"sine";
+  o.frequency.setValueAtTime(mf(midi),t);
+  if(slideMidi)o.frequency.exponentialRampToValueAtTime(mf(slideMidi),t+dur);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  if(cutoff){
+    const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=cutoff;
+    o.connect(f);f.connect(g);
+  }else o.connect(g);
+  g.connect(dest||musicGain);
+  o.start(t);o.stop(t+dur+0.05);
+}
+function noiseHit(t,dur,vol,ftype,f0,f1,dest){
+  const src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;
+  const f=AC.createBiquadFilter();f.type=ftype||"bandpass";f.Q.value=0.9;
+  f.frequency.setValueAtTime(f0||1200,t);
+  if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  const g=AC.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  src.connect(f);f.connect(g);g.connect(dest||musicGain);
+  src.start(t);src.stop(t+dur+0.05);
+}
+function kick(t){
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.type="sine";
+  o.frequency.setValueAtTime(150,t);
+  o.frequency.exponentialRampToValueAtTime(48,t+0.13);
+  g.gain.setValueAtTime(0.55,t);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
+  o.connect(g);g.connect(musicGain);
+  o.start(t);o.stop(t+0.2);
+}
+
+const MENU_ROOTS=[48,45,41,43];
+const MENU_CHORDS=[[60,64,67,71],[57,60,64,67],[57,60,64,65],[59,62,67,71]];
+const MENU_ARP=[0,1,2,3,2,1,2,3];
+const GAME_ROOTS=[45,41,48,43];
+const GAME_CHORDS=[[57,60,64],[53,57,60],[55,60,64],[55,59,62]];
+const GAME_MELODY=[69,0,72,76,0,76,72,69, 65,0,69,72,0,72,69,65,
+                   67,0,72,76,79,0,76,72, 74,0,71,74,76,0,72,0];
+
+function playStep(step,t){
+  const bar=Math.floor(step/8),pos=step%8;
+  if(musicMode==="menu"){
+    const root=MENU_ROOTS[bar],ch=MENU_CHORDS[bar];
+    if(pos===0){
+      tone(root,t,2.4,"sine",0.34);
+      tone(ch[1],t,3.0,"sine",0.07);
+      tone(ch[2],t,3.0,"sine",0.07);
+    }
+    if(pos===4)tone(root+7,t,1.4,"sine",0.16);
+    tone(ch[MENU_ARP[pos]],t,0.6,"triangle",0.17);
+    tone(ch[MENU_ARP[pos]]+12,t,0.45,"sine",0.05);
+  }else{
+    const root=GAME_ROOTS[bar];
+    tone(root+(pos%2?12:0),t,0.2,"sawtooth",0.11,musicGain,null,850);
+    if(pos%2===0)kick(t);
+    if(pos%2===1||urgent)noiseHit(t,0.05,urgent?0.13:0.085,"highpass",7500);
+    if(pos===2||pos===6)noiseHit(t,0.13,0.22,"bandpass",1900);
+    if(pos===0)for(const n of GAME_CHORDS[bar])tone(n,t,0.32,"triangle",0.07);
+    const mel=GAME_MELODY[step];
+    if(mel){
+      tone(mel,t,0.24,"square",0.11,musicGain,null,3200);
+      if(urgent)tone(mel+12,t,0.18,"square",0.045,musicGain,null,4200);
+    }
+  }
+}
+function stepDur(){
+  return musicMode==="menu"?60/76/2:60/(urgent?158:132)/2;
+}
+function schedule(){
+  if(nextNoteT<AC.currentTime-0.25)nextNoteT=AC.currentTime+0.06;  /* 背景回來重新對齊，不爆音 */
+  while(nextNoteT<AC.currentTime+0.35){
+    playStep(mStep,nextNoteT);
+    nextNoteT+=stepDur();
+    mStep=(mStep+1)%32;
+  }
+}
+function ensureSched(){
+  /* 排程 timer 一旦啟動就不清除；靜音只把 masterGain 歸零，
+     重新打開時音樂立刻接上，不會因為 timer 被清掉而永遠沒聲 */
+  if(!AC||schedInt)return;
+  if(nextNoteT<AC.currentTime+0.05)nextNoteT=AC.currentTime+0.06;
+  schedInt=setInterval(schedule,80);
+  schedule();
+}
+function setMusic(mode){
+  if(musicMode!==mode){
+    musicMode=mode;mStep=0;
+    if(AC&&nextNoteT<AC.currentTime+0.05)nextNoteT=AC.currentTime+0.06;
+  }
+  initAudio();
+  updateSoundHint();
+}
+
+/* ---------- 每個按鈕的音效 ---------- */
+function sfx(name){
+  if(!soundOn||!initAudio())return;
+  const t=AC.currentTime+0.01;
+  const blip=(m,delay,dur,type,vol,slide)=>tone(m,t+(delay||0),dur||0.12,type||"triangle",vol||0.3,sfxGain,slide);
+  switch(name){
+    case "tap":     blip(79,0,0.08,"triangle",0.24,84);break;
+    case "select":  blip(72,0,0.1);blip(79,0.07,0.14);break;
+    case "deselect":blip(72,0,0.1);blip(67,0.07,0.14);break;
+    case "diff":    blip(69,0,0.09);blip(76,0.06,0.09);blip(81,0.12,0.16);break;
+    case "open":    blip(76,0,0.09);blip(72,0.07,0.13);break;
+    case "search":  blip(69,0,0.1,"sine",0.216);blip(74,0.09,0.1,"sine",0.216);blip(79,0.18,0.16,"sine",0.216);break;
+    case "found":   blip(79,0,0.1);blip(84,0.08,0.1);blip(88,0.16,0.22,"sine",0.288);break;
+    case "shuffle": blip(72,0,0.07,"square",0.12);blip(79,0.06,0.07,"square",0.12);blip(76,0.12,0.12,"square",0.12);break;
+    case "start":
+      [60,64,67,72,76].forEach((m,i)=>blip(m,i*0.09,0.3,"triangle",0.36));
+      noiseHit(t+0.3,0.5,0.14,"bandpass",900,2000,sfxGain);
+      break;
+    case "next":
+      noiseHit(t,0.28,0.22,"bandpass",350,2600,sfxGain);
+      blip(67,0,0.16,"triangle",0.216,79);
+      break;
+    case "pop":     blip(86,0,0.09,"sine",0.24,74);break;
+    case "reveal":
+      blip(88,0,0.55,"sine",0.384);
+      [72,76,79,84].forEach((m,i)=>blip(m,0.05+i*0.08,0.35,"triangle",0.312));
+      noiseHit(t+0.05,0.85,0.26,"bandpass",700,1900,sfxGain);   /* 歡呼聲 */
+      blip(84,0.35,0.4,"sine",0.144,96);                          /* 口哨上揚 */
+      break;
+    case "done":
+    case "save":    blip(76,0,0.12);blip(84,0.1,0.28,"sine",0.312);break;
+    case "del":     blip(64,0,0.09,"sawtooth",0.12);blip(59,0.08,0.09,"sawtooth",0.12);blip(55,0.16,0.16,"sawtooth",0.12);break;
+    case "error":   blip(52,0,0.16,"square",0.144);blip(50,0.14,0.22,"square",0.144);break;
+    case "tick":    blip(91,0,0.04,"square",0.168);break;
+    case "timeup":  blip(76,0,0.14,"square",0.216);blip(76,0.17,0.14,"square",0.216);blip(69,0.34,0.3,"square",0.216);break;
+    case "correct": blip(79,0,0.1);blip(84,0.07,0.1);blip(88,0.14,0.22,"sine",0.32);break;
+    case "wrong":   blip(59,0,0.14,"triangle",0.24,55);blip(52,0.12,0.2,"triangle",0.2,48);break;
+    case "record":
+      [72,76,79,84,88,91].forEach((m,i)=>blip(m,i*0.09,0.34,"triangle",0.34));
+      noiseHit(t+0.2,0.9,0.24,"bandpass",800,2200,sfxGain);
+      blip(96,0.55,0.5,"sine",0.2,103);
+      break;
+  }
+}
+
+/* ---------- 音樂音效開關 ---------- */
+function renderSound(){
+  $("coverSoundText").textContent="音樂音效："+(soundOn?"開":"關");
+  $("coverSound").classList.toggle("off",!soundOn);
+  $("coverSound").setAttribute("aria-pressed",soundOn);
+  $("soundBtnText").textContent="音樂："+(soundOn?"開":"關");
+  $("soundBtn").classList.toggle("off",!soundOn);
+  $("soundBtn").setAttribute("aria-pressed",soundOn);
+  $("soundChk").checked=soundOn;
+  updateSoundHint();
+}
+function setSound(on){
+  soundOn=!!on;
+  LS.set("soundOn",soundOn);
+  renderSound();
+  initAudio();
+  if(AC&&masterGain)masterGain.gain.setTargetAtTime(soundOn?1:0,AC.currentTime,0.03);
+  if(soundOn){audioUnlocked=true;sfx("save");updateSoundHint()}
+}
+function toggleSound(){setSound(!soundOn)}
+
+
+buildPool();
+renderCover();
+renderSound();
+if(Date.now()-onlineAt>24*60*60*1000)refreshPool(false);   /* 網路題庫一天更新一次，背景進行不擋畫面 */
+</script>
+</body>
+</html>
